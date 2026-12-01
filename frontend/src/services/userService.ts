@@ -17,22 +17,14 @@
  */
 
 import api from './api';
+import type { User } from '../types';
 
 // =============================================
 // 📌 TIPOS
 // =============================================
 
-export interface User {
-  id: number;
-  fullName: string;
-  email: string;
-  phone?: string;
-  address?: string;
-  role: 'CLIENTE' | 'ADMIN';
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+// 🆕 User unificado desde types/index.ts
+export type { User } from '../types';
 
 export interface UpdateUserData {
   fullName?: string;

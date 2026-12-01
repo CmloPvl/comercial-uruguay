@@ -128,6 +128,7 @@ export function ProductsSection({
             onAddToCart={onAddToCart}
             emptyMessage={emptyMessage}
             autoScroll={true}
+            compact={compact}
           />
         )}
       </div>

@@ -141,10 +141,10 @@ export const ProductModel = {
       values.push(`%${filters.search.trim()}%`);
     }
 
-    // 📂 Filtro por categoría (por nombre)
+        // 📂 Filtro por categoría (por nombre, con TRIM y wildcard)
     if (filters.category && filters.category.trim() !== '') {
-      conditions.push(`c.name ILIKE $${index++}`);
-      values.push(filters.category.trim());
+      conditions.push(`TRIM(c.name) ILIKE $${index++}`);
+      values.push(`%${filters.category.trim()}%`);
     }
 
     // 💰 Filtro por precio mínimo

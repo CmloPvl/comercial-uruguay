@@ -17,6 +17,7 @@
  * - Reutilizable en toda la app
  * 
  * 🆕 Ancho responsive: 45vw en mobile (más chico que el catálogo)
+ * 🆕 Prop `compact` para cards más chicas en mobile (catálogo, ofertas)
  * 🆕 Bugs corregidos (opacity-0 group-hover)
  */
 
@@ -35,6 +36,7 @@ interface ProductCarouselProps {
   onAddToCart: (productId: string, productName: string) => void;
   emptyMessage?: string;
   autoScroll?: boolean;
+  compact?: boolean;  // 🆕
 }
 
 // =============================================
@@ -46,6 +48,7 @@ export function ProductCarousel({
   onAddToCart,
   emptyMessage = "No hay productos disponibles.",
   autoScroll = false,
+  compact = false,  // 🆕
 }: ProductCarouselProps) {
   const {
     scrollRef,
@@ -108,9 +111,12 @@ export function ProductCarousel({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            // 🆕 Ancho responsive: 45vw en mobile (más chico que el catálogo 50%)
-            // En desktop, máximo 220px
-            className="flex-shrink-0 w-[45vw] max-w-[220px] snap-start"
+            // 🆕 Ancho responsive: compact reduce el ancho en mobile
+            className={`flex-shrink-0 snap-start ${
+              compact
+                ? "w-[40vw] max-w-[180px]"
+                : "w-[45vw] max-w-[220px]"
+            }`}
           >
             <ProductCard
               product={product}

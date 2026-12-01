@@ -9,6 +9,7 @@
 ## 📑 Índice de versiones
 
 - [[Unreleased]](#unreleased)
+- [v1.2.0-beta.10 — 2026-12-01](#v120-beta10--2026-12-01)
 - [v1.2.0-beta.9 — 2026-11-17](#v120-beta9--2026-11-17)
 - [v1.2.0-beta.8 — 2026-11-13](#v120-beta8--2026-11-13)
 - [v1.2.0-beta.7 — 2026-10-30](#v120-beta7--2026-10-30)
@@ -51,6 +52,70 @@
 - _(vacío por ahora)_
 
 ---
+
+## [v1.2.0-beta.10] — 2026-12-01
+
+### Agregado ✨
+
+- **Preguntas Frecuentes (FAQ)**
+  - `pages/PreguntasFrecuentes.tsx` con 14 preguntas y acordeón.
+  - Ruta `/preguntas-frecuentes` en `App.tsx`.
+
+- **Perfil dividido en componentes (Sesión 2)**
+  - `components/profile/ProfileSidebar.tsx` (sidebar: avatar, nombre, logout).
+  - `components/profile/ProfileDataTab.tsx` (datos personales).
+  - `components/profile/ProfileSecurityTab.tsx` (cambio de contraseña).
+  - `components/profile/ProfileOrdersTab.tsx` (pedidos).
+  - `components/profile/OrderCard.tsx` (card individual de pedido).
+  - `components/profile/ProfileField.tsx` (input reutilizable).
+  - `Perfil.tsx` reducido a ~60 líneas (solo conecta).
+
+- **Validación Zod del perfil (Sesión 1B)**
+  - `schemas/profile.schema.ts` (nombre, teléfono, contraseña).
+  - `fieldErrors` por campo en `usePerfil.ts`.
+  - Teléfono normalizado (`+56 9 1234 5678` → `+56912345678`).
+  - `trim()` en datos + `isDirty` para deshabilitar "Guardar".
+  - Pedidos ordenados con `useMemo`.
+
+- **Hook `usePerfil` refactorizado (Sesión 1A)**
+  - Toasts con `showErrorToastWithFallback` / `showSuccessToast`.
+  - Estados separados: `savingProfile`, `savingPassword`, `loadingOrders`, `ordersError`.
+  - Sin `any` (usa `unknown` + `getErrorMessage`).
+  - Sin `window.location.reload()` ni `localStorage` directo (usa `updateUser`).
+
+- **Fundaciones (Sesión 0)**
+  - `types/index.ts` con `User` unificado.
+  - `updateUser` en `AuthContext` (navbar sin recargar).
+  - `profileUpdated` y `passwordUpdated` en `successMessages`.
+  - `profileErrors` ampliado.
+
+### Cambiado 🔄
+
+- `auth.controller.ts`: `401` → `400` en `updatePassword` (contraseña incorrecta no expulsa).
+- `api.ts`: excluye `/auth/password` del interceptor de 401.
+- `userService.ts`: `User` importado de `types/index.ts`.
+- `auth.schema.ts`: exporta campos sueltos (`fullNameSchema`, `phoneSchema`, `passwordSchema`, etc.).
+- `errorMessages.ts`: typo "6 caracteres" → "8 caracteres".
+- `ProductCarousel.tsx`: prop `compact` (cards más chicas en mobile).
+- `ProductsSection.tsx`: pasa `compact` a `ProductCarousel`.
+- `Product.ts` (backend): `TRIM(c.name)` + `%...%` (fix categorías con espacio).
+- `Nosotros.tsx`: texto completo (historia, misión, visión, valores, beneficios, equipo, futuro, CTA).
+- `Contacto.tsx`: formulario envía por WhatsApp (sin backend).
+- `App.tsx`: ruta `/preguntas-frecuentes`.
+
+### Corregido 🐛
+
+- **401 en `/auth/password` expulsaba al usuario** → ahora devuelve 400 y el interceptor lo excluye.
+- **`fieldErrors` no se mostraban** → ahora se muestran debajo de cada input.
+- **"Miembro desde 2024" inventado** → ahora usa `user.createdAt` real o se oculta.
+- **Botón "Guardar" siempre habilitado** → ahora se deshabilita si no hay cambios (`isDirty`).
+- **Categorías con espacio no filtraban** → `TRIM(c.name)` + `%...%` en backend.
+- **Cards del carrusel muy grandes en mobile** → `compact` las reduce a 180px.
+- **Formulario de Contacto no enviaba nada** → ahora abre WhatsApp con el mensaje.
+
+### SQL aplicado en Supabase
+
+Ninguno nuevo (cambios solo de frontend/backend).
 
 ## [v1.2.0-beta.9] — 2026-11-17
 

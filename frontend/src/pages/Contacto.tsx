@@ -1,3 +1,19 @@
+// 📁 frontend/src/pages/Contacto.tsx
+
+/**
+ * 📌 PÁGINA: CONTACTO
+ * 
+ * Formulario de contacto que envía el mensaje por WhatsApp.
+ * Sin backend: el mensaje se genera y se abre WhatsApp.
+ * 
+ * ✅ Mejoras:
+ * - Formulario conectado a WhatsApp (sin backend).
+ * - Validación básica (nombre, email, mensaje).
+ * - Toasts de éxito/error (helper centralizado).
+ * - Link de WhatsApp directo.
+ * - Información de contacto (dirección, teléfono, email, horario).
+ */
+
 import { useState } from "react";
 import Layout from "../components/layout/Layout";
 import { Card, CardContent } from "../components/ui/card";
@@ -8,6 +24,7 @@ import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
 import { FaPhone, FaEnvelope, FaMapMarkerAlt, FaWhatsapp } from "react-icons/fa";
 import { empresaConfig } from "../config/empresa";
+import { showSuccessToast, showErrorToastWithFallback } from "../utils/errorMessages";
 
 export default function Contacto() {
   const [formData, setFormData] = useState({
@@ -16,16 +33,51 @@ export default function Contacto() {
     mensaje: "",
   });
   const [enviando, setEnviando] = useState(false);
-  const [exito, setExito] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // =============================================
+  // 📤 ENVIAR MENSAJE POR WHATSAPP
+  // =============================================
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validación básica
+    if (!formData.nombre.trim() || !formData.email.trim() || !formData.mensaje.trim()) {
+      showErrorToastWithFallback(
+        new Error("Todos los campos son obligatorios"),
+        "Todos los campos son obligatorios"
+      );
+      return;
+    }
+
     setEnviando(true);
-    // TODO: Conectar con backend
-    setTimeout(() => {
+
+    try {
+      // Generar mensaje de WhatsApp
+      const message = `¡Hola ${empresaConfig.nombre}! 👋
+
+📩 *Nuevo mensaje de contacto:*
+
+👤 *Nombre:* ${formData.nombre}
+📧 *Email:* ${formData.email}
+💬 *Mensaje:* ${formData.mensaje}
+
+¿Podrían responder a la brevedad? ¡Gracias! 🙌`;
+
+      // Abrir WhatsApp
+      window.open(
+        `https://api.whatsapp.com/send?phone=${empresaConfig.whatsapp}&text=${encodeURIComponent(message)}`,
+        "_blank"
+      );
+
+      showSuccessToast("Mensaje enviado. Te responderemos pronto.");
+      
+      // Limpiar formulario
+      setFormData({ nombre: "", email: "", mensaje: "" });
+    } catch (err) {
+      showErrorToastWithFallback(err, "Error al enviar el mensaje");
+    } finally {
       setEnviando(false);
-      setExito(true);
-    }, 1500);
+    }
   };
 
   return (
@@ -42,7 +94,7 @@ export default function Contacto() {
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Formulario */}
+          {/* ====== FORMULARIO ====== */}
           <Card className="border-2 border-[#7D5FFF]/30 shadow-lg">
             <CardContent className="p-6">
               <h2 className="text-xl font-bold text-[#603060] mb-4">📝 Envíanos un mensaje</h2>
@@ -88,16 +140,11 @@ export default function Contacto() {
                 >
                   {enviando ? "Enviando..." : "📩 Enviar mensaje"}
                 </Button>
-                {exito && (
-                  <p className="text-[#90C090] font-medium text-center">
-                    ✅ ¡Mensaje enviado con éxito! Te responderemos pronto.
-                  </p>
-                )}
               </form>
             </CardContent>
           </Card>
 
-          {/* Información de contacto */}
+          {/* ====== INFORMACIÓN DE CONTACTO ====== */}
           <div className="space-y-4">
             <Card className="border-2 border-[#00D2D3]/30 shadow-lg">
               <CardContent className="p-6">
@@ -145,9 +192,9 @@ export default function Contacto() {
               </CardContent>
             </Card>
 
-            {/* WhatsApp */}
+            {/* WhatsApp directo */}
             <a 
-              href={`https://wa.me/${empresaConfig.whatsapp}?text=Hola!%20Quiero%20contactarme%20con%20${empresaConfig.nombre}...`}
+              href={`https://api.whatsapp.com/send?phone=${empresaConfig.whatsapp}&text=${encodeURIComponent("¡Hola! Quiero contactarme con Comercial Uruguay.")}`}
               target="_blank" 
               rel="noopener noreferrer"
               className="block w-full bg-[#25D366] hover:bg-[#25D366]/80 text-white font-bold py-4 text-lg rounded-xl shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] text-center"

@@ -5,40 +5,81 @@
  * 
  * Encapsula toda la lógica de la página de Perfil:
  * - Carga de datos del usuario
- * - Actualización de perfil
- * - Cambio de contraseña
- * - Carga de pedidos
- * - Estados de carga, error y éxito
+ * - Actualización de perfil (con validación Zod)
+ * - Cambio de contraseña (con validación Zod)
+ * - Carga de pedidos (ordenados)
  * 
  * ✅ Buenas prácticas:
  * - Separa la lógica del diseño
  * - Reutilizable en otros componentes
  * - Fácil de testear
- * - Manejo de errores con toasts
+ * - Toasts con el helper centralizado
+ * - Validación con Zod + fieldErrors por campo
  * 
- * @returns {Object} - Estados y funciones del perfil
+ * 🆕 Sesión 1A:
+ * - Toasts con showErrorToastWithFallback / showSuccessToast
+ * - Estados separados: savingProfile, savingPassword, loadingOrders, ordersError
+ * - Sin any (unknown + getErrorMessage)
+ * - Sin window.location.reload() ni localStorage directo (usa updateUser)
+ * - useCallback en loadProfile y loadOrders
+ * - useEffect con [user?.id]
+ * 
+ * 🆕 Sesión 1B:
+ * - Validación con Zod (profileSchema, passwordChangeSchema)
+ * - fieldErrors por campo
+ * - Teléfono normalizado
+ * - trim() en los datos
+ * - isDirty para deshabilitar "Guardar"
+ * - Pedidos ordenados con useMemo
  */
 
-import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 import { userService } from "../services/userService";
 import { orderService, type Order } from "../services/orderService";
+import { profileSchema, passwordChangeSchema } from "../schemas/profile.schema";
+import {
+  showSuccessToast,
+  showErrorToastWithFallback,
+  getErrorMessage,
+  profileErrors,
+  successMessages,
+} from "../utils/errorMessages";
+
+// =============================================
+// 🔧 HELPER: NORMALIZAR TELÉFONO
+// =============================================
+/**
+ * Quita espacios, guiones y paréntesis del teléfono.
+ * Ej: "+56 9 1234 5678" → "+56912345678"
+ */
+function normalizePhone(phone: string): string {
+  return phone.replace(/[\s\-()]/g, "");
+}
+
+// =============================================
+// 🎯 HOOK PRINCIPAL
+// =============================================
 
 export function usePerfil() {
   // =============================================
   // 🔐 CONTEXTOS
   // =============================================
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
 
   // =============================================
   // 🎯 ESTADOS
   // =============================================
-  const [loading, setLoading] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
+  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+
+  // 🆕 fieldErrors por campo
+  const [profileFieldErrors, setProfileFieldErrors] = useState<Record<string, string>>({});
+  const [passwordFieldErrors, setPasswordFieldErrors] = useState<Record<string, string>>({});
 
   const [formData, setFormData] = useState({
     fullName: user?.fullName || "",
@@ -54,9 +95,32 @@ export function usePerfil() {
   });
 
   // =============================================
-  // 🔄 CARGAR DATOS
+  // 🆕 IS DIRTY (hay cambios sin guardar)
   // =============================================
-  const loadProfile = async () => {
+  const isDirty = useMemo(() => {
+    if (!user) return false;
+    return (
+      formData.fullName.trim() !== (user.fullName || "").trim() ||
+      normalizePhone(formData.phone) !== normalizePhone(user.phone || "") ||
+      formData.address.trim() !== (user.address || "").trim()
+    );
+  }, [formData, user]);
+
+  // =============================================
+  // 🆕 PEDIDOS ORDENADOS (más reciente primero)
+  // =============================================
+  const sortedOrders = useMemo(() => {
+    return [...orders].sort((a, b) => {
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateB - dateA;
+    });
+  }, [orders]);
+
+  // =============================================
+  // 🔄 CARGAR PERFIL
+  // =============================================
+  const loadProfile = useCallback(async () => {
     try {
       setLoadingProfile(true);
       const profile = await userService.getProfile();
@@ -66,72 +130,71 @@ export function usePerfil() {
         phone: profile.phone || user?.phone || "",
         address: profile.address || user?.address || "",
       });
-    } catch (error) {
-      console.error("Error al cargar perfil:", error);
-      toast.error("❌ Error al cargar el perfil", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, profileErrors.loadFailed);
     } finally {
       setLoadingProfile(false);
     }
-  };
+  }, [user?.fullName, user?.email, user?.phone, user?.address]);
 
-  const loadOrders = async () => {
+  // =============================================
+  // 📦 CARGAR PEDIDOS
+  // =============================================
+  const loadOrders = useCallback(async () => {
     try {
+      setLoadingOrders(true);
+      setOrdersError(null);
       const data = await orderService.getOrders();
       setOrders(data || []);
-    } catch (error) {
-      console.error("Error al cargar pedidos:", error);
-      toast.error("❌ Error al cargar los pedidos", {
-        style: {
-          border: "2px solid #FF9F43",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      const message = getErrorMessage(err);
+      setOrdersError(message);
+      showErrorToastWithFallback(err, profileErrors.ordersLoadFailed);
+    } finally {
+      setLoadingOrders(false);
     }
-  };
+  }, []);
 
   // =============================================
-  // 💾 GUARDAR PERFIL
+  // 💾 GUARDAR PERFIL (con validación Zod)
   // =============================================
   const handleSave = async () => {
-    setError(null);
-    setSuccess(null);
-    setLoading(true);
+    setProfileFieldErrors({});
+
+    // 🆕 Normalizar datos antes de validar
+    const dataToValidate = {
+      fullName: formData.fullName.trim(),
+      phone: normalizePhone(formData.phone) || undefined,
+      address: formData.address.trim() || undefined,
+    };
+
+    // 🆕 Validar con Zod
+    const result = profileSchema.safeParse(dataToValidate);
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.issues.forEach((err) => {
+        if (err.path[0]) {
+          errors[err.path[0] as string] = err.message;
+        }
+      });
+      setProfileFieldErrors(errors);
+      // Mostrar el primer error en un toast
+      const firstError = Object.values(errors)[0];
+      showErrorToastWithFallback(new Error(firstError), firstError);
+      return;
+    }
+
+    setSavingProfile(true);
 
     try {
-      const updatedUser = await userService.updateProfile({
-        fullName: formData.fullName,
-        phone: formData.phone,
-        address: formData.address,
-      });
+      const updatedUser = await userService.updateProfile(result.data);
 
-      setSuccess("✅ Datos actualizados correctamente");
-      toast.success("✅ Perfil actualizado", {
-        style: {
-          border: "2px solid #00D2D3",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
+      // 🆕 Actualizar el contexto (navbar sin recargar)
+      updateUser({
+        fullName: updatedUser.fullName,
+        phone: updatedUser.phone,
+        address: updatedUser.address,
       });
-
-      // Actualizar localStorage
-      const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        const userData = JSON.parse(storedUser);
-        userData.fullName = updatedUser.fullName;
-        userData.phone = updatedUser.phone;
-        userData.address = updatedUser.address;
-        localStorage.setItem("user", JSON.stringify(userData));
-      }
 
       setFormData({
         fullName: updatedUser.fullName,
@@ -140,86 +203,49 @@ export function usePerfil() {
         address: updatedUser.address || "",
       });
 
-      setTimeout(() => window.location.reload(), 1500);
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al actualizar los datos";
-      setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+      showSuccessToast(successMessages.profileUpdated);
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, profileErrors.updateFailed);
     } finally {
-      setLoading(false);
+      setSavingProfile(false);
     }
   };
 
   // =============================================
-  // 🔐 CAMBIAR CONTRASEÑA
+  // 🔐 CAMBIAR CONTRASEÑA (con validación Zod)
   // =============================================
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setSuccess(null);
+    setPasswordFieldErrors({});
 
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setError("❌ Las contraseñas no coinciden");
-      toast.error("❌ Las contraseñas no coinciden", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
+    // 🆕 Validar con Zod
+    const result = passwordChangeSchema.safeParse(passwordData);
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.issues.forEach((err) => {
+        if (err.path[0]) {
+          errors[err.path[0] as string] = err.message;
+        }
       });
+      setPasswordFieldErrors(errors);
+      const firstError = Object.values(errors)[0];
+      showErrorToastWithFallback(new Error(firstError), firstError);
       return;
     }
 
-    if (passwordData.newPassword.length < 8) {
-      setError("❌ La contraseña debe tener al menos 8 caracteres");
-      toast.error("❌ La contraseña debe tener al menos 8 caracteres", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
-      return;
-    }
-
-    setLoading(true);
+    setSavingPassword(true);
     try {
       await userService.updatePassword({
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword,
+        currentPassword: result.data.currentPassword,
+        newPassword: result.data.newPassword,
       });
-      setSuccess("✅ Contraseña actualizada correctamente");
-      toast.success("✅ Contraseña actualizada", {
-        style: {
-          border: "2px solid #00D2D3",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al actualizar la contraseña";
-      setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+      showSuccessToast(successMessages.passwordUpdated);
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, profileErrors.passwordUpdateFailed);
     } finally {
-      setLoading(false);
+      setSavingPassword(false);
     }
   };
 
@@ -227,11 +253,11 @@ export function usePerfil() {
   // 🚀 EFECTOS
   // =============================================
   useEffect(() => {
-    if (user) {
+    if (user?.id) {
       loadProfile();
       loadOrders();
     }
-  }, [user]);
+  }, [user?.id, loadProfile, loadOrders]);
 
   // =============================================
   // 📦 EXPORTACIÓN
@@ -240,15 +266,19 @@ export function usePerfil() {
     // 📦 Datos
     user,
     logout,
-    loading,
+    savingProfile,
+    savingPassword,
     loadingProfile,
-    orders,
-    error,
-    success,
+    loadingOrders,
+    ordersError,
+    orders: sortedOrders,  // 🆕 ordenados
     formData,
     setFormData,
     passwordData,
     setPasswordData,
+    isDirty,  // 🆕
+    profileFieldErrors,  // 🆕
+    passwordFieldErrors,  // 🆕
 
     // 📤 Funciones
     handleSave,

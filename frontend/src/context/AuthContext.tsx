@@ -12,25 +12,15 @@
  * - Manejo de errores consistente
  * - Separación de responsabilidades
  * - login() devuelve el usuario para redirección inmediata
+ * 
+ * 🆕 updateUser: actualiza el usuario en estado y localStorage
+ * (para que el navbar se actualice sin recargar la página)
+ * 🔧 User unificado desde types/index.ts
  */
 
 import { createContext, useContext, useState, type ReactNode, useEffect } from "react";
 import api from "../services/api";
-
-// =============================================
-// 📌 INTERFAZ DE USUARIO
-// =============================================
-
-interface User {
-  id: number;
-  name: string;
-  fullName: string;
-  email: string;
-  phone?: string;
-  address?: string;
-  role: "CLIENTE" | "ADMIN";
-  createdAt?: string;
-}
+import type { User } from "../types";
 
 // =============================================
 // 📌 INTERFAZ DEL CONTEXTO
@@ -38,7 +28,7 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<User>; // ✅ Ahora devuelve User
+  login: (email: string, password: string) => Promise<User>;
   register: (userData: {
     fullName: string;
     email: string;
@@ -48,6 +38,7 @@ interface AuthContextType {
     termsAccepted?: boolean;
   }) => Promise<void>;
   logout: () => void;
+  updateUser: (updatedUser: Partial<User>) => void;  // 🆕
   isAuthenticated: boolean;
   loading: boolean;
 }
@@ -96,8 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
       setUser(user);
-      
-      return user; // ✅ Devuelve el usuario para redirección inmediata
+
+      return user;
     } catch (error: any) {
       throw new Error(error.response?.data?.message || "Error al iniciar sesión");
     }
@@ -131,6 +122,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // =============================================
+  // 🆕 UPDATE USER (sin recargar la página)
+  // =============================================
+  const updateUser = (updatedUser: Partial<User>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const merged = { ...prev, ...updatedUser };
+      localStorage.setItem("user", JSON.stringify(merged));
+      return merged;
+    });
+  };
+
+  // =============================================
   // 🔍 ESTADO DE AUTENTICACIÓN
   // =============================================
   const isAuthenticated = user !== null;
@@ -139,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 📦 EXPORTACIÓN
   // =============================================
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, isAuthenticated, loading }}>
+    <AuthContext.Provider value={{ user, login, register, logout, updateUser, isAuthenticated, loading }}>
       {children}
     </AuthContext.Provider>
   );

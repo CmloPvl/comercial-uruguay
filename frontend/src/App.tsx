@@ -17,6 +17,8 @@
  * - AdminLayout para todas las páginas admin
  * - Toaster global para notificaciones
  * - Comentarios explicativos por sección
+ * 
+ * 🆕 Ruta /preguntas-frecuentes agregada
  */
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -33,6 +35,7 @@ import Terminos from './pages/Terminos';
 import Privacidad from './pages/Privacidad';
 import Nosotros from './pages/Nosotros';
 import Contacto from './pages/Contacto';
+import PreguntasFrecuentes from './pages/PreguntasFrecuentes';  // 🆕
 import RetiroTienda from './pages/RetiroTienda';
 import EnviosYRetiros from "./pages/EnviosYRetiros";
 import NotFound from './pages/NotFound';
@@ -134,6 +137,7 @@ function App() {
         <Route path="/privacidad" element={<Privacidad />} />
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/contacto" element={<Contacto />} />
+        <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes />} />  {/* 🆕 */}
         <Route path="/retiro" element={<RetiroTienda />} />
         <Route path="/envios-y-retiros" element={<EnviosYRetiros />} />
 

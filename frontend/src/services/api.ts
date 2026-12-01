@@ -28,9 +28,10 @@ api.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError) => {
     // ✅ Solo redirigir si NO es una petición de login
-    const isLoginRequest = error.config?.url?.includes('/auth/login');
-    
-    if (error.response?.status === 401 && !isLoginRequest) {
+        const isLoginRequest = error.config?.url?.includes('/auth/login');
+    const isPasswordChange = error.config?.url?.includes('/auth/password');
+
+    if (error.response?.status === 401 && !isLoginRequest && !isPasswordChange) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';

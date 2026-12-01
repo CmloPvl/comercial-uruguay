@@ -1,8 +1,8 @@
 # 🏪 PROMPT — Comercial Uruguay
 
 > **Contexto para agentes IA.** Pega este archivo al inicio de cada chat nuevo, junto con `ESTADO.md`.
-> **Última actualización:** 2026-11-17
-> **Versión del proyecto:** v1.2.0-beta.9
+> **Última actualización:** 2026-12-01
+> **Versión del proyecto:** v1.2.0-beta.10
 
 ---
 
@@ -136,17 +136,20 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 
 ## ⚙️ Decisiones técnicas
 
-| Decisión           | Elegido                             | Descartado                      | Motivo                                                                                                                     |
-| ------------------ | ----------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Acceso a BD**    | SQL puro con `pg` (`node-postgres`) | Prisma 7.9.0                    | El código actual ya usa SQL puro y funciona. Prisma queda **instalado pero NO usado**; no agregar código nuevo con Prisma. |
-| **Base de datos**  | PostgreSQL en Supabase              | MySQL / SQLite                  | Supabase ya está integrado (Storage + Auth).                                                                               |
-| **Autenticación**  | JWT + bcryptjs                      | Supabase Auth                   | Control total sobre el flujo y los roles.                                                                                  |
-| **Validación**     | Zod (frontend + backend)            | Yup / Joi                       | Tipado nativo con TypeScript.                                                                                              |
-| **Estilos**        | Tailwind + shadcn/ui                | CSS Modules / Styled Components | Consistencia y velocidad.                                                                                                  |
-| **Notificaciones** | react-hot-toast                     | react-toastify                  | Ligero y con `iconTheme`.                                                                                                  |
-| **Email**          | Resend                              | Nodemailer                      | API simple y buena entregabilidad.                                                                                         |
-| **Cropper**        | Canvas + Supabase Storage           | Guardar coordenadas             | La imagen recortada se sube a Supabase y se reemplaza la URL.                                                              |
-| **WhatsApp**       | `api.whatsapp.com/send`             | `wa.me`                         | `wa.me` corrompe emojis al redirigir.                                                                                      |
+| Decisión                                    | Elegido                                                     | Descartado                                    | Motivo                                                                                                                     |
+| ------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Acceso a BD**                             | SQL puro con `pg` (`node-postgres`)                         | Prisma 7.9.0                                  | El código actual ya usa SQL puro y funciona. Prisma queda **instalado pero NO usado**; no agregar código nuevo con Prisma. |
+| **Base de datos**                           | PostgreSQL en Supabase                                      | MySQL / SQLite                                | Supabase ya está integrado (Storage + Auth).                                                                               |
+| **Autenticación**                           | JWT + bcryptjs                                              | Supabase Auth                                 | Control total sobre el flujo y los roles.                                                                                  |
+| **Validación**                              | Zod (frontend + backend)                                    | Yup / Joi                                     | Tipado nativo con TypeScript.                                                                                              |
+| **Estilos**                                 | Tailwind + shadcn/ui                                        | CSS Modules / Styled Components               | Consistencia y velocidad.                                                                                                  |
+| **Notificaciones**                          | react-hot-toast                                             | react-toastify                                | Ligero y con `iconTheme`.                                                                                                  |
+| **Email**                                   | Resend                                                      | Nodemailer                                    | API simple y buena entregabilidad.                                                                                         |
+| **Cropper**                                 | Canvas + Supabase Storage                                   | Guardar coordenadas                           | La imagen recortada se sube a Supabase y se reemplaza la URL.                                                              |
+| **WhatsApp**                                | `api.whatsapp.com/send`                                     | `wa.me`                                       | `wa.me` corrompe redirigir.                                                                                                |
+| **Autenticación (401 en `/auth/password`)** | 400 + excluir `/auth/password` del interceptor              | 401 (expulsaba al usuario)                    | 401 = no autenticado; 400 = datos inválidos.                                                                               |
+| **User unificado**                          | `types/index.ts`                                            | Dos interfaces (`AuthContext`, `userService`) | Un solo `User` en todo el proyecto.                                                                                        |
+| **Validación del perfil**                   | `profile.schema.ts` + campos exportados de `auth.schema.ts` | Duplicar reglas                               | Reutiliza validaciones sin duplicar.                                                                                       |
 
 > ⚠️ **Prisma:** está en `package.json` pero **no se usa**. Si en el futuro se decide usarlo, documentarlo aquí y en `CHANGELOG.md`. Si no, considerar desinstalarlo en una limpieza futura.
 
@@ -261,33 +264,41 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 
 ### Componentes
 
-| Componente            | Ubicación              | Propósito                                 |
-| --------------------- | ---------------------- | ----------------------------------------- |
-| **`ProductCard`**     | `components/products/` | Card unificado (variant default/carousel) |
-| **`ProductCarousel`** | `components/common/`   | Carrusel de productos (Home, Ofertas)     |
-| **`ProductsSection`** | `components/common/`   | Sección de productos reutilizable         |
-| **`ImageCarousel`**   | `components/common/`   | Carrusel de imágenes (Hero)               |
-| **`SearchBar`**       | `components/common/`   | Buscador reutilizable                     |
-| **`ProtectedRoute`**  | `components/common/`   | Protección de rutas                       |
-| **`ImageCropper`**    | `components/admin/`    | Editor de recorte (Canvas + zoom)         |
-| **`ImageUploader`**   | `components/admin/`    | Sube imágenes a Supabase (con crops)      |
+| Componente                | Ubicación              | Propósito                                   |
+| ------------------------- | ---------------------- | ------------------------------------------- |
+| **`ProductCard`**         | `components/products/` | Card unificado (variant default/carousel)   |
+| **`ProductCarousel`**     | `components/common/`   | Carrusel de productos (Home, Ofertas)       |
+| **`ProductsSection`**     | `components/common/`   | Sección de productos reutilizable           |
+| **`ImageCarousel`**       | `components/common/`   | Carrusel de imágenes (Hero)                 |
+| **`SearchBar`**           | `components/common/`   | Buscador reutilizable                       |
+| **`ProtectedRoute`**      | `components/common/`   | Protección de rutas                         |
+| **`ImageCropper`**        | `components/admin/`    | Editor de recorte (Canvas + zoom)           |
+| **`ImageUploader`**       | `components/admin/`    | Sube imágenes a Supabase (con crops)        |
+| **`ProfileSidebar`**      | `components/profile/`  | Sidebar del perfil (avatar, nombre, logout) |
+| **`ProfileDataTab`**      | `components/profile/`  | Pestaña de datos personales                 |
+| **`ProfileSecurityTab`**  | `components/profile/`  | Pestaña de cambio de contraseña             |
+| **`ProfileOrdersTab`**    | `components/profile/`  | Pestaña de pedidos                          |
+| **`OrderCard`**           | `components/profile/`  | Card individual de pedido                   |
+| **`ProfileField`**        | `components/profile/`  | Input reutilizable (label + input + error)  |
+| **`PreguntasFrecuentes`** | `pages/`               | Página de preguntas frecuentes              |
 
 > 🆕 **Cropper:** al guardar crop, sube imagen recortada a Supabase y reemplaza la URL original.
 > 🆕 **ProductoDetalle:** incluye botón "Compartir por WhatsApp" y sección "Productos relacionados".
 
 ### Hooks
 
-| Hook                      | Ubicación | Propósito                          |
-| ------------------------- | --------- | ---------------------------------- |
-| **`useFeaturedProducts`** | `hooks/`  | Solo productos destacados          |
-| **`useHome`**             | `hooks/`  | Carrito + productos base           |
-| **`useProducts`**         | `hooks/`  | Catálogo, filtros, favoritos       |
-| **`useCategories`**       | `hooks/`  | Categorías dinámicas               |
-| **`useProductCarousel`**  | `hooks/`  | Lógica del carrusel                |
-| **`useImageCarousel`**    | `hooks/`  | Lógica del carrusel de imágenes    |
-| **`useHero`**             | `hooks/`  | Lógica del Hero                    |
-| **`useImageCropper`**     | `hooks/`  | Lógica del editor de recorte       |
-| **`useProductoDetalle`**  | `hooks/`  | Detalle + relacionados + compartir |
+| Hook                      | Ubicación | Propósito                                                                    |
+| ------------------------- | --------- | ---------------------------------------------------------------------------- |
+| **`useFeaturedProducts`** | `hooks/`  | Solo productos destacados                                                    |
+| **`useHome`**             | `hooks/`  | Carrito + productos base                                                     |
+| **`useProducts`**         | `hooks/`  | Catálogo, filtros, favoritos                                                 |
+| **`useCategories`**       | `hooks/`  | Categorías dinámicas                                                         |
+| **`useProductCarousel`**  | `hooks/`  | Lógica del carrusel                                                          |
+| **`useImageCarousel`**    | `hooks/`  | Lógica del carrusel de imágenes                                              |
+| **`useHero`**             | `hooks/`  | Lógica del Hero                                                              |
+| **`useImageCropper`**     | `hooks/`  | Lógica del editor de recorte                                                 |
+| **`useProductoDetalle`**  | `hooks/`  | Detalle + relacionados + compartir                                           |
+| **`usePerfil`**           | `hooks/`  | Perfil: datos, contraseña, pedidos, validación Zod, `fieldErrors`, `isDirty` |
 
 ---
 
@@ -430,18 +441,20 @@ Ejemplo: `feat: agregar productos relacionados en detalle`
 
 ## ⚠️ Errores comunes y cómo evitarlos
 
-| Error                                        | Causa                                                                           | Solución                                                     |
-| -------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `product.category` es `undefined`            | El backend devuelve `category_name`, no `category`                              | Usar siempre `product.category_name`                         |
-| Toast no muestra icono                       | Se usó `icon` en vez de `iconTheme`                                             | Usar `iconTheme` en `react-hot-toast`                        |
-| Doble layout en admin                        | La página admin envuelve con `<Layout>` y `App.tsx` también con `<AdminLayout>` | No envolver en `<Layout>` en páginas admin                   |
-| Doble header en crear/editar                 | Header manual en la página + header en `ProductForm`                            | Usar solo `ProductFormHeader`                                |
-| Producto con stock 0 no se agrega al carrito | Backend validaba `stock < quantity` (0 < 1 = true)                              | Usar `stock > 0 && stock < quantity`                         |
-| Encoding roto en MD                          | Archivo guardado en Windows-1252                                                | Guardar como UTF-8 sin BOM                                   |
-| `Prisma` genera ruido                        | Está instalado pero no se usa                                                   | No agregar código nuevo con Prisma; considerar desinstalarlo |
-| Emojis en WhatsApp se ven como `�`           | Se usaba `wa.me` (redirige y corrompe)                                          | Usar `api.whatsapp.com/send` + `encodeURIComponent`          |
-| Crop no se aplica en catálogo                | `ProductCard` usaba `background-image`                                          | La imagen recortada se guarda en Supabase como nueva URL     |
-| Stock 0 bloquea agregar al carrito           | Backend validaba `stock < quantity`                                             | Usar `stock > 0 && stock < quantity` (ya corregido)          |
+| Error                                          | Causa                                                                           | Solución                                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `product.category` es `undefined`              | El backend devuelve `category_name`, no `category`                              | Usar siempre `product.category_name`                                                         |
+| Toast no muestra icono                         | Se usó `icon` en vez de `iconTheme`                                             | Usar `iconTheme` en `react-hot-toast`                                                        |
+| Doble layout en admin                          | La página admin envuelve con `<Layout>` y `App.tsx` también con `<AdminLayout>` | No envolver en `<Layout>` en páginas admin                                                   |
+| Doble header en crear/editar                   | Header manual en la página + header en `ProductForm`                            | Usar solo `ProductFormHeader`                                                                |
+| Producto con stock 0 no se agrega al carrito   | Backend validaba `stock < quantity` (0 < 1 = true)                              | Usar `stock > 0 && stock < quantity`                                                         |
+| Encoding roto en MD                            | Archivo guardado en Windows-1252                                                | Guardar como UTF-8 sin BOM                                                                   |
+| `Prisma` genera ruido                          | Está instalado pero no se usa                                                   | No agregar código nuevo con Prisma; considerar desinstalarlo                                 |
+| Emojis en WhatsApp se ven como `�`             | Se usaba `wa.me` (redirige y corrompe)                                          | Usar `api.whatsapp.com/send` + `encodeURIComponent`                                          |
+| Crop no se aplica en catálogo                  | `ProductCard` usaba `background-image`                                          | La imagen recortada se guarda en Supabase como nueva URL                                     |
+| Stock 0 bloquea agregar al carrito             | Backend validaba `stock < quantity`                                             | Usar `stock > 0 && stock < quantity` (ya corregido)                                          |
+| **401 en `/auth/password` expulsa al usuario** | El interceptor de `api.ts` cierra sesión ante cualquier 401.                    | Excluir `/auth/password` del interceptor + backend devuelve 400 (no 401).                    |
+| **`fieldErrors` no se muestran**               | El hook no los expone o el componente no los usa.                               | Exponer `profileFieldErrors` y `passwordFieldErrors` en el hook y usarlos en `ProfileField`. |
 
 ---
 

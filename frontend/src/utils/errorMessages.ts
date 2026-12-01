@@ -15,6 +15,8 @@
  * 🆕 Mensajes agregados para el carrito (éxito al actualizar/eliminar/vaciar)
  * 🆕 Mensajes agregados para productos (deleteFailed, toggleFailed)
  * 🆕 Mensajes agregados para admin, perfil, favoritos, reset password
+ * 🆕 profileUpdated y passwordUpdated en successMessages
+ * 🔧 Typo corregido: "6 caracteres" → "8 caracteres"
  */
 
 import toast from 'react-hot-toast';
@@ -30,7 +32,6 @@ export const authErrors = {
   userNotFound: "Usuario no encontrado.",
   emailNotVerified: "Verifica tu email antes de iniciar sesión.",
   loginRequired: "Inicia sesión para realizar esta acción.",
-  // 🆕 Reset password
   invalidToken: "Token inválido o expirado.",
   passwordMismatch: "Las contraseñas no coinciden.",
   passwordTooShort: "La contraseña debe tener al menos 8 caracteres.",
@@ -49,7 +50,6 @@ export const productErrors = {
   invalidFileType: "El archivo no es una imagen válida.",
   deleteFailed: "Error al eliminar el producto.",
   toggleFailed: "Error al actualizar el estado del producto.",
-  // 🆕 Formulario
   validationFailed: "Por favor, corrige los errores del formulario.",
   saveFailed: "Error al guardar el producto.",
   createFailed: "Error al publicar producto.",
@@ -178,12 +178,12 @@ export const getErrorMessage = (error: any): string => {
 
 const handle400Error = (error: any): string => {
   const message = error.response?.data?.message;
-  
+
   if (message?.includes('email')) {
     return "El email ya está registrado o es inválido.";
   }
   if (message?.includes('password')) {
-    return "La contraseña debe tener al menos 6 caracteres.";
+    return "La contraseña debe tener al menos 8 caracteres.";
   }
   if (message?.includes('sku')) {
     return "El SKU ya está registrado. Usa uno diferente.";
@@ -194,7 +194,7 @@ const handle400Error = (error: any): string => {
   if (message?.includes('price')) {
     return "El precio debe ser un número válido.";
   }
-  
+
   return message || "Datos inválidos. Revisa los campos e intenta de nuevo.";
 };
 
@@ -235,6 +235,10 @@ export const successMessages = {
 
   changesSaved: "Cambios guardados exitosamente",
   changesCancelled: "Cambios cancelados",
+
+  // 🆕 Perfil
+  profileUpdated: "Perfil actualizado exitosamente",
+  passwordUpdated: "Contraseña actualizada exitosamente",
 };
 
 // =============================================

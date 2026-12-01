@@ -4,18 +4,19 @@
  * 📌 PÁGINA: PERFIL DE USUARIO
  * 
  * Página de perfil del usuario con pestañas.
- * Conecta la lógica (usePerfil) con el diseño (componentes UI).
+ * Conecta la lógica (usePerfil) con los componentes de UI.
  * 
  * ✅ Buenas prácticas:
  * - Separación de lógica y diseño
- * - Uso de Tabs de shadcn/ui
- * - Componentes reutilizables
- * - Código limpio y fácil de leer
+ * - Componentes reutilizables en components/profile/
+ * - Página delgada (~60 líneas)
+ * 
+ * 🆕 Sesión 2:
+ * - Dividido en ProfileSidebar, ProfileDataTab, ProfileSecurityTab, ProfileOrdersTab, OrderCard, ProfileField
  */
 
 import { Link } from "react-router-dom";
 import Layout from "../components/layout/Layout";
-import { Button } from "../components/ui/button";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -24,19 +25,12 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../components/ui/breadcrumb";
-import { Card, CardContent } from "../components/ui/card";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
-import { Avatar, AvatarFallback } from "../components/ui/avatar";
-import { Badge } from "../components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { usePerfil } from "../hooks/usePerfil";
-import {
-  getInitials,
-  getAvatarColor,
-  formatDate,
-  getOrderStatus,
-} from "../utils/perfilUtils";
+import { ProfileSidebar } from "../components/profile/ProfileSidebar";
+import { ProfileDataTab } from "../components/profile/ProfileDataTab";
+import { ProfileSecurityTab } from "../components/profile/ProfileSecurityTab";
+import { ProfileOrdersTab } from "../components/profile/ProfileOrdersTab";
 
 // =============================================
 // 🎯 COMPONENTE PRINCIPAL
@@ -46,17 +40,22 @@ export default function Perfil() {
   const {
     user,
     logout,
-    loading,
+    savingProfile,
+    savingPassword,
     loadingProfile,
+    loadingOrders,
+    ordersError,
     orders,
-    error,
-    success,
     formData,
     setFormData,
     passwordData,
     setPasswordData,
     handleSave,
     handlePasswordChange,
+    loadOrders,
+    isDirty,
+    profileFieldErrors,
+    passwordFieldErrors,
   } = usePerfil();
 
   // =============================================
@@ -121,36 +120,8 @@ export default function Perfil() {
       {/* ====== CONTENIDO ====== */}
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row gap-8">
-          
-          {/* ====== SIDEBAR ====== */}
-          <div className="md:w-64 flex-shrink-0">
-            <Card className="border-2 border-[#7D5FFF] shadow-lg sticky top-4">
-              <CardContent className="p-6">
-                <div className="text-center mb-6">
-                  <Avatar className="w-20 h-20 mx-auto ring-4 ring-[#7D5FFF]/20">
-                    <AvatarFallback
-                      className={`${getAvatarColor(user.fullName || "User")} text-white text-3xl font-bold`}
-                    >
-                      {getInitials(user.fullName || "Usuario")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <h3 className="font-bold text-[#303030] mt-2">{user.fullName}</h3>
-                  <p className="text-sm text-[#6A757C]">{user.email}</p>
-                </div>
+          <ProfileSidebar user={user} onLogout={logout} />
 
-                <nav className="space-y-1">
-                  <button
-                    onClick={() => logout()}
-                    className="w-full text-left px-3 py-2 rounded-lg text-[#FF6B81] hover:bg-[#FF6B81]/10 transition font-bold"
-                  >
-                    🚪 Cerrar sesión
-                  </button>
-                </nav>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* ====== CONTENIDO PRINCIPAL (Tabs) ====== */}
           <div className="flex-1">
             <Tabs defaultValue="datos" className="w-full">
               <TabsList className="grid w-full grid-cols-3 mb-6">
@@ -159,269 +130,35 @@ export default function Perfil() {
                 <TabsTrigger value="pedidos">📦 Mis pedidos ({orders.length})</TabsTrigger>
               </TabsList>
 
-              {/* =============================================
-              TAB 1: DATOS PERSONALES
-              ============================================= */}
               <TabsContent value="datos">
-                <>
-                  {success && (
-                    <div className="bg-[#90C090]/10 border-2 border-[#90C090] text-[#90C090] px-4 py-3 rounded-xl mb-4 flex items-center gap-2 animate-in fade-in duration-300">
-                      <span className="text-xl">✅</span>
-                      <span className="font-medium">{success}</span>
-                    </div>
-                  )}
-                  {error && (
-                    <div className="bg-[#FF6B81]/10 border-2 border-[#FF6B81] text-[#FF6B81] px-4 py-3 rounded-xl mb-4 flex items-center gap-2 animate-in fade-in duration-300">
-                      <span className="text-xl">⚠️</span>
-                      <span className="font-medium">{error}</span>
-                    </div>
-                  )}
-
-                  <Card className="border-2 border-[#7D5FFF] shadow-lg hover:shadow-xl transition-shadow">
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between mb-6">
-                        <div>
-                          <h2 className="text-2xl font-bold text-[#603060]">📋 Datos Personales</h2>
-                          <p className="text-[#6A757C] text-sm">Actualiza tu información de contacto</p>
-                        </div>
-                        <Badge className="bg-[#7D5FFF] text-white px-3 py-1">
-                          {user?.role || "CLIENTE"}
-                        </Badge>
-                      </div>
-
-                      <div className="flex items-center gap-4 mb-6">
-                        <Avatar className="w-16 h-16 ring-2 ring-[#7D5FFF]/30">
-                          <AvatarFallback
-                            className={`${getAvatarColor(user?.fullName || "User")} text-white text-2xl font-bold`}
-                          >
-                            {getInitials(user?.fullName || "Usuario")}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-bold text-[#303030]">{user?.fullName}</p>
-                          <p className="text-sm text-[#6A757C]">{user?.email}</p>
-                          <p className="text-xs text-[#7D5FFF] font-medium">
-                            Miembro desde {user?.createdAt ? formatDate(user.createdAt) : "2024"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-4">
-                        <div>
-                          <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">
-                            <span className="text-[#7D5FFF]">👤</span> Nombre completo
-                          </Label>
-                          <Input
-                            type="text"
-                            value={formData.fullName}
-                            onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                            className="mt-1 border-2 border-[#7D5FFF] focus:ring-2 focus:ring-[#FFD93D]"
-                            placeholder="Tu nombre completo"
-                          />
-                        </div>
-
-                        <div>
-                          <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">
-                            <span className="text-[#00D2D3]">📧</span> Correo electrónico
-                          </Label>
-                          <Input
-                            type="email"
-                            value={formData.email}
-                            disabled
-                            className="mt-1 border-2 border-gray-300 bg-gray-50 cursor-not-allowed"
-                          />
-                          <p className="text-xs text-[#6A757C] mt-1">ℹ️ El correo no se puede modificar</p>
-                        </div>
-
-                        <div>
-                          <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">
-                            <span className="text-[#FF9F43]">📱</span> Teléfono
-                          </Label>
-                          <Input
-                            type="tel"
-                            value={formData.phone}
-                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            className="mt-1 border-2 border-[#7D5FFF] focus:ring-2 focus:ring-[#FFD93D]"
-                            placeholder="+56 9 1234 5678"
-                          />
-                        </div>
-
-                        <div>
-                          <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">
-                            <span className="text-[#603060]">📍</span> Dirección
-                          </Label>
-                          <Input
-                            type="text"
-                            value={formData.address}
-                            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                            className="mt-1 border-2 border-[#7D5FFF] focus:ring-2 focus:ring-[#FFD93D]"
-                            placeholder="Tu dirección"
-                          />
-                        </div>
-
-                        <div className="flex gap-3 pt-4">
-                          <Button
-                            onClick={handleSave}
-                            disabled={loading}
-                            className="bg-[#7D5FFF] hover:bg-[#603060] text-white font-bold px-6 disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {loading ? "Guardando..." : "💾 Guardar cambios"}
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </>
+                <ProfileDataTab
+                  user={user}
+                  formData={formData}
+                  setFormData={setFormData}
+                  savingProfile={savingProfile}
+                  isDirty={isDirty}
+                  fieldErrors={profileFieldErrors}
+                  onSave={handleSave}
+                />
               </TabsContent>
 
-              {/* =============================================
-              TAB 2: SEGURIDAD
-              ============================================= */}
               <TabsContent value="seguridad">
-                <>
-                  {success && (
-                    <div className="bg-[#90C090]/10 border-2 border-[#90C090] text-[#90C090] px-4 py-3 rounded-xl mb-4 flex items-center gap-2 animate-in fade-in duration-300">
-                      <span className="text-xl">✅</span>
-                      <span className="font-medium">{success}</span>
-                    </div>
-                  )}
-                  {error && (
-                    <div className="bg-[#FF6B81]/10 border-2 border-[#FF6B81] text-[#FF6B81] px-4 py-3 rounded-xl mb-4 flex items-center gap-2 animate-in fade-in duration-300">
-                      <span className="text-xl">⚠️</span>
-                      <span className="font-medium">{error}</span>
-                    </div>
-                  )}
-
-                  <Card className="border-2 border-[#FF6B81] shadow-lg hover:shadow-xl transition-shadow">
-                    <CardContent className="p-6">
-                      <div className="mb-6">
-                        <h2 className="text-2xl font-bold text-[#603060]">🔐 Seguridad</h2>
-                        <p className="text-[#6A757C] text-sm">Cambia tu contraseña para mantener tu cuenta segura</p>
-                      </div>
-
-                      <form onSubmit={handlePasswordChange} className="space-y-4">
-                        <div>
-                          <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">
-                            <span className="text-[#FF6B81]">🔒</span> Contraseña actual
-                          </Label>
-                          <Input
-                            type="password"
-                            value={passwordData.currentPassword}
-                            onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                            className="mt-1 border-2 border-gray-300 focus:ring-2 focus:ring-[#7D5FFF]"
-                            placeholder="••••••••"
-                            required
-                          />
-                        </div>
-
-                        <div>
-                          <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">
-                            <span className="text-[#00D2D3]">🔒</span> Nueva contraseña
-                          </Label>
-                          <Input
-                            type="password"
-                            value={passwordData.newPassword}
-                            onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                            className="mt-1 border-2 border-gray-300 focus:ring-2 focus:ring-[#7D5FFF]"
-                            placeholder="••••••••"
-                            required
-                          />
-                          <p className="text-xs text-[#6A757C] mt-1">ℹ️ Mínimo 8 caracteres, una mayúscula y un número</p>
-                        </div>
-
-                        <div>
-                          <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">
-                            <span className="text-[#90C090]">🔒</span> Confirmar nueva contraseña
-                          </Label>
-                          <Input
-                            type="password"
-                            value={passwordData.confirmPassword}
-                            onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                            className="mt-1 border-2 border-gray-300 focus:ring-2 focus:ring-[#7D5FFF]"
-                            placeholder="••••••••"
-                            required
-                          />
-                        </div>
-
-                        <Button
-                          type="submit"
-                          disabled={loading}
-                          className="bg-[#FF6B81] hover:bg-[#FF6B81]/80 text-white font-bold disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {loading ? "Actualizando..." : "🔄 Actualizar contraseña"}
-                        </Button>
-                      </form>
-                    </CardContent>
-                  </Card>
-                </>
+                <ProfileSecurityTab
+                  passwordData={passwordData}
+                  setPasswordData={setPasswordData}
+                  savingPassword={savingPassword}
+                  fieldErrors={passwordFieldErrors}
+                  onSubmit={handlePasswordChange}
+                />
               </TabsContent>
 
-              {/* =============================================
-              TAB 3: PEDIDOS
-              ============================================= */}
               <TabsContent value="pedidos">
-                <Card className="border-2 border-[#7D5FFF] shadow-lg hover:shadow-xl transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-6">
-                      <div>
-                        <h2 className="text-2xl font-bold text-[#603060]">📦 Mis Pedidos</h2>
-                        <p className="text-[#6A757C] text-sm">Historial de tus compras</p>
-                      </div>
-                      {orders.length > 0 && (
-                        <Badge className="bg-[#00D2D3] text-white">
-                          {orders.length} pedidos
-                        </Badge>
-                      )}
-                    </div>
-
-                    {orders.length === 0 ? (
-                      <div className="text-center py-12">
-                        <p className="text-6xl mb-4">📭</p>
-                        <p className="text-[#6A757C] font-medium text-lg">No tienes pedidos aún</p>
-                        <p className="text-sm text-[#6A757C] mt-1">Realiza tu primera compra en la tienda.</p>
-                        <Link to="/productos" className="mt-4 inline-block text-[#7D5FFF] hover:underline font-medium">
-                          Ir a la tienda →
-                        </Link>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {orders.map((order) => {
-                          const status = getOrderStatus(order.status);
-                          return (
-                            <Card key={order.id} className="border-2 border-gray-200 hover:border-[#7D5FFF] transition-all hover:shadow-md">
-                              <CardContent className="p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-3 flex-wrap">
-                                    <p className="font-bold text-[#603060]">{order.orderNumber}</p>
-                                    <Badge className={status.className}>
-                                      {status.icon} {status.label}
-                                    </Badge>
-                                  </div>
-                                  <p className="text-sm text-[#6A757C] mt-1">
-                                    {order.items?.length || 0} productos · {formatDate(order.createdAt)}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
-                                  <p className="font-bold text-[#7D5FFF] text-lg">
-                                    ${order.total.toLocaleString("es-CL")}
-                                  </p>
-                                  <Link to={`/pedido/${order.id}`}>
-                                    <Button
-                                      variant="outline"
-                                      className="border-[#7D5FFF] text-[#7D5FFF] hover:bg-[#7D5FFF] hover:text-white text-sm"
-                                    >
-                                      Ver detalles →
-                                    </Button>
-                                  </Link>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+                <ProfileOrdersTab
+                  orders={orders}
+                  loadingOrders={loadingOrders}
+                  ordersError={ordersError}
+                  onRetry={loadOrders}
+                />
               </TabsContent>
             </Tabs>
           </div>

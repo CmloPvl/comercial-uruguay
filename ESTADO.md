@@ -2,8 +2,8 @@
 
 > **Fuente única de verdad del estado actual.**
 > Pega este archivo junto con `PROMPT.md` al inicio de cada chat nuevo.
-> **Última actualización:** 2026-11-17
-> **Versión del proyecto:** v1.2.0-beta.9
+> **Última actualización:** 2026-12-01
+> **Versión del proyecto:** v1.2.0-beta.10
 
 ---
 
@@ -28,43 +28,58 @@
 
 Leyenda: ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 
-| Módulo                 | Componente                | Hook                      | Estado |
-| ---------------------- | ------------------------- | ------------------------- | ------ |
-| **Navbar**             | `Navbar.tsx`              | `useNavbar.ts`            | ✅     |
-| **AdminNavbar**        | `AdminNavbar.tsx`         | -                         | ✅     |
-| **Home**               | `Home.tsx`                | `useHome.ts`              | ✅     |
-| **Hero**               | `Hero.tsx`                | `useHero.ts`              | ✅     |
-| **CategoriesSection**  | `CategoriesSection.tsx`   | `useCategories.ts`        | ✅     |
-| **ProductsSection**    | `ProductsSection.tsx`     | `useFeaturedProducts.ts`  | ✅     |
-| **BenefitsSection**    | `BenefitsSection.tsx`     | -                         | ✅     |
-| **LocationSection**    | `LocationSection.tsx`     | -                         | ✅     |
-| **Footer**             | `Footer.tsx`              | -                         | ✅     |
-| **Login**              | `Login.tsx`               | `useLogin.ts`             | ✅     |
-| **Registro**           | `Registro.tsx`            | `useRegister.ts`          | ✅     |
-| **Recuperar**          | `RecuperarContrasena.tsx` | `useRecoverPassword.ts`   | ✅     |
-| **ResetPassword**      | `ResetPassword.tsx`       | -                         | ✅     |
-| **Productos**          | `Productos.tsx`           | `useProducts.ts`          | ✅     |
-| **ProductoDetalle**    | `ProductoDetalle.tsx`     | `useProductoDetalle.ts`   | ✅     |
-| **Carrito**            | `Carrito.tsx`             | `useCarrito.ts`           | ✅     |
-| **Perfil**             | `Perfil.tsx`              | `usePerfil.ts`            | ✅     |
-| **Favoritos**          | `Favoritos.tsx`           | `useFavoritos.ts`         | ✅     |
-| **MisPedidos**         | `MisPedidos.tsx`          | -                         | ✅     |
-| **Dashboard Admin**    | `Dashboard.tsx`           | `useAdminDashboard.ts`    | ✅     |
-| **Admin Productos**    | `AdminProductos.tsx`      | `useAdminProductos.ts`    | ✅     |
-| **Admin Categorías**   | `AdminCategorias.tsx`     | `useAdminCategorias.ts`   | ✅     |
-| **Admin Pedidos**      | `Pedidos.tsx`             | `useAdminPedidos.ts`      | ✅     |
-| **Admin Usuarios**     | `Usuarios.tsx`            | `useAdminUsuarios.ts`     | ✅     |
-| **Crear Publicación**  | `CrearPublicacion.tsx`    | `useCrearPublicacion.ts`  | ✅     |
-| **Editar Publicación** | `EditarPublicacion.tsx`   | `useEditarPublicacion.ts` | ✅     |
-| **Envíos y Retiros**   | `EnviosYRetiros.tsx`      | -                         | ✅     |
-| **ImageCropper**       | `ImageCropper.tsx`        | `useImageCropper.ts`      | ✅     |
-| **SearchBar**          | `SearchBar.tsx`           | `useProducts.ts`          | ✅     |
+| Módulo                  | Componente                | Hook                      | Estado |
+| ----------------------- | ------------------------- | ------------------------- | ------ |
+| **Navbar**              | `Navbar.tsx`              | `useNavbar.ts`            | ✅     |
+| **AdminNavbar**         | `AdminNavbar.tsx`         | -                         | ✅     |
+| **Home**                | `Home.tsx`                | `useHome.ts`              | ✅     |
+| **Hero**                | `Hero.tsx`                | `useHero.ts`              | ✅     |
+| **CategoriesSection**   | `CategoriesSection.tsx`   | `useCategories.ts`        | ✅     |
+| **ProductsSection**     | `ProductsSection.tsx`     | `useFeaturedProducts.ts`  | ✅     |
+| **BenefitsSection**     | `BenefitsSection.tsx`     | -                         | ✅     |
+| **LocationSection**     | `LocationSection.tsx`     | -                         | ✅     |
+| **Footer**              | `Footer.tsx`              | -                         | ✅     |
+| **Login**               | `Login.tsx`               | `useLogin.ts`             | ✅     |
+| **Registro**            | `Registro.tsx`            | `useRegister.ts`          | ✅     |
+| **Recuperar**           | `RecuperarContrasena.tsx` | `useRecoverPassword.ts`   | ✅     |
+| **ResetPassword**       | `ResetPassword.tsx`       | -                         | ✅     |
+| **Productos**           | `Productos.tsx`           | `useProducts.ts`          | ✅     |
+| **ProductoDetalle**     | `ProductoDetalle.tsx`     | `useProductoDetalle.ts`   | ✅     |
+| **Carrito**             | `Carrito.tsx`             | `useCarrito.ts`           | ✅     |
+| **Perfil**              | `Perfil.tsx`              | `usePerfil.ts`            | ✅     |
+| **Favoritos**           | `Favoritos.tsx`           | `useFavoritos.ts`         | ✅     |
+| **MisPedidos**          | `MisPedidos.tsx`          | -                         | ✅     |
+| **Dashboard Admin**     | `Dashboard.tsx`           | `useAdminDashboard.ts`    | ✅     |
+| **Admin Productos**     | `AdminProductos.tsx`      | `useAdminProductos.ts`    | ✅     |
+| **Admin Categorías**    | `AdminCategorias.tsx`     | `useAdminCategorias.ts`   | ✅     |
+| **Admin Pedidos**       | `Pedidos.tsx`             | `useAdminPedidos.ts`      | ✅     |
+| **Admin Usuarios**      | `Usuarios.tsx`            | `useAdminUsuarios.ts`     | ✅     |
+| **Crear Publicación**   | `CrearPublicacion.tsx`    | `useCrearPublicacion.ts`  | ✅     |
+| **Editar Publicación**  | `EditarPublicacion.tsx`   | `useEditarPublicacion.ts` | ✅     |
+| **Envíos y Retiros**    | `EnviosYRetiros.tsx`      | -                         | ✅     |
+| **ImageCropper**        | `ImageCropper.tsx`        | `useImageCropper.ts`      | ✅     |
+| **SearchBar**           | `SearchBar.tsx`           | `useProducts.ts`          | ✅     |
+| **PreguntasFrecuentes** | `PreguntasFrecuentes.tsx` | -                         | ✅     |
+| **ProfileSidebar**      | `ProfileSidebar.tsx`      | -                         | ✅     |
+| **ProfileDataTab**      | `ProfileDataTab.tsx`      | -                         | ✅     |
+| **ProfileSecurityTab**  | `ProfileSecurityTab.tsx`  | -                         | ✅     |
+| **ProfileOrdersTab**    | `ProfileOrdersTab.tsx`    | -                         | ✅     |
+| **OrderCard**           | `OrderCard.tsx`           | -                         | ✅     |
+| **ProfileField**        | `ProfileField.tsx`        | -                         | ✅     |
 
 ---
 
 ## 🕒 Últimos cambios
 
 > Resumen ultra-corto de lo último que se hizo. El detalle completo está en [`CHANGELOG.md`](./CHANGELOG.md).
+
+### v1.2.0-beta.10 — 2026-12-01
+
+- Sesión 0: `User` unificado en `types/index.ts`, `updateUser` en `AuthContext`, `profileSuccess` en el helper, typo "6→8", 401→400 en `/auth/password`, `/auth/password` excluido del interceptor.
+- Sesión 1A: `usePerfil` refactorizado (toasts con helper, estados separados, sin `any`, sin `reload`, `useCallback`).
+- Sesión 1B: validación Zod (`profile.schema.ts`), `fieldErrors`, teléfono normalizado, `trim`, `isDirty`, pedidos ordenados.
+- Sesión 2: `Perfil.tsx` dividido en 6 componentes (`ProfileSidebar`, `ProfileDataTab`, `ProfileSecurityTab`, `ProfileOrdersTab`, `OrderCard`, `ProfileField`).
+- Extras: `PreguntasFrecuentes` (FAQ), `Contacto` (formulario → WhatsApp), `Nosotros` (texto completo), `ProductCarousel` con `compact`, `TRIM` en categorías.
 
 ### v1.2.0-beta.9 — 2026-11-17
 
