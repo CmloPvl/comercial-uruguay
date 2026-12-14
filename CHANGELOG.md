@@ -9,6 +9,7 @@
 ## 📑 Índice de versiones
 
 - [[Unreleased]](#unreleased)
+- [v1.2.0-beta.12 — 2026-12-14](#v120-beta12--2026-12-14)
 - [v1.2.0-beta.11 — 2026-12-14](#v120-beta11--2026-12-14)
 - [v1.2.0-beta.10 — 2026-12-01](#v120-beta10--2026-12-01)
 - [v1.2.0-beta.9 — 2026-11-17](#v120-beta9--2026-11-17)
@@ -51,6 +52,62 @@
 ### Corregido 🐛
 
 - _(vacío por ahora)_
+
+---
+
+## [v1.2.0-beta.12] — 2026-12-14
+
+### Agregado ✨
+
+- **Tipos globales unificados** (`types/index.ts`)
+  - `Product` unificado (campos de `productService` + `adminService`).
+  - `CropData` unificado (antes duplicado en ambos servicios).
+  - `categoryId: string | number` (flexible: catálogo string, admin number).
+  - `productService.ts` y `adminService.ts` re-exportan `Product` y `CropData` desde `types` (backward compatible).
+  - **Resuelve** el error de tipos `categoryId` (string vs number) entre `productService` y `adminService`.
+
+- **Helper de toasts ampliado**
+  - `successMessages.favoriteRemoved` agregado.
+
+### Cambiado 🔄
+
+- **Toasts migrados al helper** en 7 archivos (sin `toast.error`/`toast.success` directos):
+  - `useAdminDashboard.ts`
+  - `useAdminPedidos.ts`
+  - `useAdminUsuarios.ts`
+  - `useCrearPublicacion.ts`
+  - `useEditarPublicacion.ts`
+  - `useFavoritos.ts`
+  - `pages/auth/ResetPassword.tsx`
+- **Sin `any`** en los hooks/páginas migrados (usa `unknown` + `getErrorMessage`).
+- **Sin `icon`** en toasts (usa `iconTheme` del helper).
+- **Sin `console.log` de debug** en `useCrearPublicacion.ts`.
+- **Footer mejorado:**
+  - Link "Retiro en tienda" → `/envios-y-retiros?tab=retiro` (URL canónica, sin redirect).
+  - `FooterServices`: WhatsApp con `api.whatsapp.com/send` (no `wa.me`) + link de retiro a `?tab=retiro`.
+  - `FooterSocial`: array de redes + `.map()` (DRY, escalable).
+  - `FooterColumn`: `import type { ReactNode }` + comentario de ruta corregido.
+  - Eliminada línea redundante "Más de 10 años..." (ya está en `empresaConfig.descripcion`).
+- **`empresa.ts`:** "Más de 10 años" → "Más de 15 años" en `descripcion`.
+- **`use-supabase-upload.ts`** renombrado a `useSupabaseUpload.ts` (convención `camelCase`).
+- **`package.json` raíz:** eliminadas dependencias duplicadas (`@radix-ui/react-slot`, `express-mongo-sanitize`); queda solo el script `build`.
+- **`caniuse-lite` actualizado** (`npx update-browserslist-db@latest`) → elimina warning de browserslist.
+
+### Eliminado 🗑️
+
+- `frontend/src/components/products/ProductsBanner.tsx` (huérfano confirmado: 0 imports, 0 usos).
+- `frontend/src/components/auth/SocialLogin.tsx` (huérfano confirmado: 0 imports, 0 usos).
+- `backend/test-db.js` y `backend/src/test-db.ts` (scripts de prueba sin uso).
+- `MEJORAS.txt` (documento de ideas cubierto por ROADMAP/CHANGELOG).
+
+### Corregido 🐛
+
+- **Error de tipos `categoryId`** entre `productService.Product` (string) y `adminService.Product` (number) → resuelto con tipo unificado (`string | number`).
+- **Warning de browserslist** (caniuse-lite desactualizado) → actualizado.
+
+### SQL aplicado en Supabase
+
+Ninguno nuevo (cambios solo de frontend).
 
 ---
 
@@ -492,8 +549,6 @@ Ninguno nuevo (el SQL de destacados y packs ya estaba aplicado en esta versión)
 - [ ] **SKU opcional** (backend autogenera)
 - [ ] **Descripción sin mínimo** de 20 caracteres
 - [ ] **Etiquetas/tags** (sin uso actualmente; decidir si se aprovechan en búsqueda o se eliminan)
-- [ ] **Productos relacionados** en `ProductoDetalle`
-- [ ] **Compartir por WhatsApp** desde el producto
 
 ### UI/UX
 
@@ -502,7 +557,10 @@ Ninguno nuevo (el SQL de destacados y packs ya estaba aplicado en esta versión)
 
 ### Deuda técnica
 
-- [ ] **Prisma**: está instalado pero no se usa. Decidir si se desinstala o se documenta formalmente su descarte.
+- [ ] **`getErrorMessage` / `handle400Error`** usan `any` → cambiar a `unknown` + estrechar.
+- [ ] **`CartItem`** tipo importado desde `CartContext` → mover a `types/index.ts`.
+- [ ] **`ProductForm`** `onSubmit: (data: any)` → tipar con `CreateProductData` / `UpdateProductData`.
+- [ ] **`useSupabaseUpload.ts`** comentario de ruta desactualizado (línea 1) → cosmético.
 
 ---
 

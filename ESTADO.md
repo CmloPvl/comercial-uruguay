@@ -3,7 +3,7 @@
 > **Fuente única de verdad del estado actual.**
 > Pega este archivo junto con `PROMPT.md` al inicio de cada chat nuevo.
 > **Última actualización:** 2026-12-14
-> **Versión del proyecto:** v1.2.0-beta.11
+> **Versión del proyecto:** v1.2.0-beta.12
 
 ---
 
@@ -75,6 +75,19 @@ Leyenda: ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 ## 🕒 Últimos cambios
 
 > Resumen ultra-corto de lo último que se hizo. El detalle completo está en [`CHANGELOG.md`](./CHANGELOG.md).
+
+### v1.2.0-beta.12 — 2026-12-14
+
+- **Tipos globales unificados:** `Product` y `CropData` movidos a `types/index.ts` (fuente única). `productService` y `adminService` re-exportan desde `types` (backward compatible). `categoryId: string | number` (flexible).
+- **Fix:** error de tipos `categoryId` (string vs number) entre `productService` y `adminService` → resuelto con tipo unificado.
+- **Toasts migrados al helper** en 7 archivos: `useAdminDashboard`, `useAdminPedidos`, `useAdminUsuarios`, `useCrearPublicacion`, `useEditarPublicacion`, `useFavoritos`, `ResetPassword.tsx`. Sin `any`, sin `icon`, sin `console.log` de debug.
+- **Helper ampliado:** `successMessages.favoriteRemoved`.
+- **Footer mejorado:** link retiro a `/envios-y-retiros?tab=retiro`, WhatsApp con `api.whatsapp.com/send`, `FooterSocial` con `.map()` (DRY), `FooterColumn` con `import type { ReactNode }`, eliminada línea redundante "Más de 10 años".
+- **`empresa.ts`:** "10 años" → "15 años".
+- **`useSupabaseUpload.ts`** (renombrado de `use-supabase-upload.ts`).
+- **`package.json` raíz:** limpiado (solo script `build`).
+- **`caniuse-lite`** actualizado (warning de browserslist eliminado).
+- **Eliminados:** `ProductsBanner.tsx`, `SocialLogin.tsx`, `test-db.js`, `test-db.ts`, `MEJORAS.txt` (huérfanos/sin uso).
 
 ### v1.2.0-beta.11 — 2026-12-14
 

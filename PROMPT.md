@@ -2,7 +2,7 @@
 
 > **Contexto para agentes IA.** Pega este archivo al inicio de cada chat nuevo, junto con `ESTADO.md`.
 > **Última actualización:** 2026-12-14
-> **Versión del proyecto:** v1.2.0-beta.11
+> **Versión del proyecto:** v1.2.0-beta.12
 
 ---
 
@@ -152,6 +152,7 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 | **Validación del perfil**                   | `profile.schema.ts` + campos exportados de `auth.schema.ts` | Duplicar reglas                               | Reutiliza validaciones sin duplicar.                                                             |
 | **Datos legales**                           | Bloques tipados (`LegalBlock`) en `data/legal/types.ts`     | Strings con `whitespace-pre-line`             | Listas reales, negritas inline, contacto semántico; extensible por unión discriminada.           |
 | **Detalle de pedido**                       | Pendiente (se eliminó `DetallePedido.tsx`)                  | Mantener componente desconectado              | La ruta `/pedido/:id` no existía; se limpiaron links rotos. Se reconectará cuando se implemente. |
+| **Tipos globales**                          | `types/index.ts` (`User`, `Product`, `CropData`)            | Tipos duplicados por servicio                 | Fuente única de verdad; los servicios re-exportan (`export type { ... }`).                       |
 
 ---
 
@@ -239,6 +240,12 @@ Mejorar la venta del local mediante una vitrina digital que permita:
   - `LegalBlock`: `paragraph | list | contact`.
   - Para agregar un bloque nuevo: sumar a la unión en `types.ts` y manejarlo en `LegalPage.tsx`.
 
+### Tipos globales
+
+- Los tipos compartidos viven en `types/index.ts` (`User`, `Product`, `CropData`).
+- Los servicios (`productService`, `adminService`, `userService`) **re-exportan** desde `types` (`export type { Product } from '../types'`), manteniendo compatibilidad con imports existentes.
+- Para agregar un campo a `Product` o `CropData`: tocar **solo** `types/index.ts`.
+
 ---
 
 ## 📂 Estructura de carpetas
@@ -262,6 +269,7 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 - `context/` → estado global (AuthContext, CartContext).
 - `services/` → comunicación con el backend (productService, etc.).
 - `pages/` → conexión UI + lógica (Home, Productos, Admin, etc.).
+- `types/` → tipos globales (`User`, `Product`, `CropData`).
 - `data/` → datos puros (legal/terminos.ts, legal/privacidad.ts, legal/types.ts).
 - `utils/` → helpers (errorMessages.ts).
 - `config/` → configuración centralizada (empresa.ts).
@@ -359,18 +367,19 @@ Contenido: datos de contacto, ubicación, redes, horarios, beneficios, año actu
 
 ## 📋 Archivos clave para referencia
 
-| Tipo                 | Archivo                               | Propósito                  |
-| -------------------- | ------------------------------------- | -------------------------- |
-| **Hook ejemplo**     | `hooks/useHome.ts`                    | Lógica + toasts + carrito  |
-| **Diseño ejemplo**   | `components/products/ProductCard.tsx` | UI unificada               |
-| **Conexión ejemplo** | `pages/Home.tsx`                      | Conexión lógica + UI       |
-| **Helper ejemplo**   | `utils/errorMessages.ts`              | Toasts centralizados       |
-| **Contexto ejemplo** | `context/AuthContext.tsx`             | Autenticación global       |
-| **Config ejemplo**   | `config/empresa.ts`                   | Configuración centralizada |
-| **Datos legales**    | `data/legal/terminos.ts`              | Contenido legal en bloques |
-| **Tipos legales**    | `data/legal/types.ts`                 | Modelo de bloques tipados  |
+| Tipo                 | Archivo                               | Propósito                                |
+| -------------------- | ------------------------------------- | ---------------------------------------- |
+| **Hook ejemplo**     | `hooks/useHome.ts`                    | Lógica + toasts + carrito                |
+| **Diseño ejemplo**   | `components/products/ProductCard.tsx` | UI unificada                             |
+| **Conexión ejemplo** | `pages/Home.tsx`                      | Conexión lógica + UI                     |
+| **Helper ejemplo**   | `utils/errorMessages.ts`              | Toasts centralizados                     |
+| **Contexto ejemplo** | `context/AuthContext.tsx`             | Autenticación global                     |
+| **Config ejemplo**   | `config/empresa.ts`                   | Configuración centralizada               |
+| **Tipos globales**   | `types/index.ts`                      | `User`, `Product`, `CropData` unificados |
+| **Datos legales**    | `data/legal/terminos.ts`              | Contenido legal en bloques               |
+| **Tipos legales**    | `data/legal/types.ts`                 | Modelo de bloques tipados                |
 
-> 🆕 **Tipos clave:** `CropData` (en `services/productService.ts`) — incluye `x`, `y`, `width`, `height`, `zoom`, `aspect`.
+> 🆕 **Tipos clave:** `CropData` (en `types/index.ts`) — incluye `x`, `y`, `width`, `height`, `zoom`, `aspect`.
 > 🆕 **Helpers clave:** `getCroppedImg` (en `components/admin/ImageCropper.tsx`) — genera la imagen recortada real con Canvas y la sube a Supabase.
 > 🆕 **Tipos legales:** `LegalInline`, `LegalBlock`, `LegalSection`, `LegalDocument` (en `data/legal/types.ts`).
 
@@ -473,6 +482,7 @@ Ejemplo: `feat: agregar productos relacionados en detalle`
 | **401 en `/auth/password` expulsa al usuario** | El interceptor de `api.ts` cierra sesión ante cualquier 401.                    | Excluir `/auth/password` del interceptor + backend devuelve 400 (no 401).                    |
 | **`fieldErrors` no se muestran**               | El hook no los expone o el componente no los usa.                               | Exponer `profileFieldErrors` y `passwordFieldErrors` en el hook y usarlos en `ProfileField`. |
 | **Link roto a `/pedido/:id`**                  | La ruta nunca existió; `DetallePedido.tsx` estaba sin ruteo.                    | Se eliminaron los links; pendiente reconectar el detalle de pedido.                          |
+| **`categoryId` string vs number**              | Dos tipos `Product` distintos (`productService` vs `adminService`)              | Unificado en `types/index.ts` con `categoryId: string \| number`.                            |
 
 ---
 

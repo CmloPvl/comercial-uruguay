@@ -3,7 +3,7 @@
 > **Plan de trabajo por fases.**
 > Marca con `[x]` las tareas completadas. Cuando termines una fase, bórrala.
 > **Última actualización:** 2026-12-14
-> **Versión del proyecto:** v1.2.0-beta.11
+> **Versión del proyecto:** v1.2.0-beta.12
 
 ---
 
@@ -13,8 +13,9 @@
 2. [Fase 1: Alta prioridad](#fase-1-alta-prioridad)
 3. [Fase 2: Media prioridad](#fase-2-media-prioridad)
 4. [Fase 3: Mejoras](#fase-3-mejoras)
-5. [Cómo trabajar con agentes IA](#cómo-trabajar-con-agentes-ia)
-6. [Documentos relacionados](#documentos-relacionados)
+5. [Fase 4: Deuda técnica](#fase-4-deuda-técnica)
+6. [Cómo trabajar con agentes IA](#cómo-trabajar-con-agentes-ia)
+7. [Documentos relacionados](#documentos-relacionados)
 
 ---
 
@@ -25,17 +26,16 @@
 - **Cuando termines una fase**: borra toda la fase (ya no es necesaria).
 - **Al final de cada sesión**: actualiza `ESTADO.md` y `CHANGELOG.md`.
 
-> ⚠️ **Nota:** las prioridades son orientativas (no fechas). "Alta" = conviene hacerlo pronto; "Media" = siguiente; "Mejoras" = cuando haya tiempo.
+> ⚠️ **Nota:** las prioridades son orientativas (no fechas). "Alta" = conviene hacerlo pronto; "Media" = siguiente; "Mejoras" = cuando haya tiempo; "Deuda técnica" = limpieza/refactor pendiente.
 
 ---
 
 ## 🔴 Fase 1: Alta prioridad
 
-| #   | Tarea                                               | ¿Hecho? | Tiempo estimado |
-| --- | --------------------------------------------------- | ------- | --------------- |
-| 1   | **Resend de recuperar contraseña**                  | [ ]     | 1-2 horas       |
-| 2   | **Aplicar helper de toasts en el resto de páginas** | [ ]     | 2-3 horas       |
-| 3   | **Backup de Supabase**                              | [ ]     | 30 min          |
+| #   | Tarea                              | ¿Hecho? | Tiempo estimado |
+| --- | ---------------------------------- | ------- | --------------- |
+| 1   | **Resend de recuperar contraseña** | [ ]     | 1-2 horas       |
+| 2   | **Backup de Supabase**             | [ ]     | 30 min          |
 
 ### Detalle de cada tarea
 
@@ -48,21 +48,7 @@
   - Fallback: si Resend falla, mostrar mensaje claro ("contacta por WhatsApp").
 - **Por qué:** si falla, un cliente queda bloqueado sin poder recuperar su cuenta.
 
-#### 2. Aplicar helper de toasts en el resto de páginas
-
-- **Archivos pendientes (validar cuáles faltan realmente):**
-  - `frontend/src/hooks/useAdminDashboard.ts`
-  - `frontend/src/hooks/useAdminPedidos.ts`
-  - `frontend/src/hooks/useAdminUsuarios.ts`
-  - `frontend/src/hooks/useCrearPublicacion.ts`
-  - `frontend/src/hooks/useEditarPublicacion.ts`
-  - `frontend/src/hooks/useFavoritos.ts`
-  - `frontend/src/pages/auth/ResetPassword.tsx`
-- **Qué hacer:** cambiar `toast.error` / `toast.success` directo por `showErrorToastWithFallback` / `showSuccessToast` (usando los mensajes del helper `errorMessages.ts`).
-- **Por qué:** consistencia y mantenibilidad. Ya empezaste con `ProductForm.tsx` y `usePerfil.ts`.
-- **Nota:** `usePerfil.ts` ya fue refactorizado en beta.10 (usa el helper) → **no debería estar en esta lista**; validar con grep.
-
-#### 3. Backup de Supabase
+#### 2. Backup de Supabase
 
 - **Qué hacer:**
   - Activar backups diarios en Supabase (plan gratuito ya los tiene).
@@ -75,23 +61,23 @@
 
 | #   | Tarea                                               | ¿Hecho? | Tiempo estimado |
 | --- | --------------------------------------------------- | ------- | --------------- |
-| 4   | **Mejorar Perfil** (eliminar cuenta + editar email) | [ ]     | 1-2 horas       |
-| 5   | **Reconectar detalle de pedido** (`/pedido/:id`)    | [ ]     | 2-3 horas       |
-| 6   | **Búsqueda en descripción + tags**                  | [ ]     | 1-2 horas       |
-| 7   | **Botón flotante de WhatsApp** (mobile)             | [ ]     | 30 min          |
+| 3   | **Mejorar Perfil** (eliminar cuenta + editar email) | [ ]     | 1-2 horas       |
+| 4   | **Reconectar detalle de pedido** (`/pedido/:id`)    | [ ]     | 2-3 horas       |
+| 5   | **Búsqueda en descripción + tags**                  | [ ]     | 1-2 horas       |
+| 6   | **Botón flotante de WhatsApp** (mobile)             | [ ]     | 30 min          |
 
 ### Detalle de cada tarea
 
-#### 4. Mejorar Perfil (eliminar cuenta + editar email)
+#### 3. Mejorar Perfil (eliminar cuenta + editar email)
 
 - **Archivos:** `frontend/src/pages/Perfil.tsx`, `frontend/src/hooks/usePerfil.ts`, `backend/src/controllers/user.controller.ts`.
 - **Qué hacer:**
   - **Eliminar cuenta** (con confirmación).
   - **Editar email** (con validación y verificación si aplica).
-- **Nota:** nombre, teléfono, contraseña y pedidos **ya están** (beta.10). Esta tarea queda podada a lo que falta.
+- **Nota:** nombre, teléfono, contraseña y pedidos **ya están** (beta.10).
 - **Por qué:** los clientes necesitan gestionar su cuenta por completo.
 
-#### 5. Reconectar detalle de pedido (`/pedido/:id`)
+#### 4. Reconectar detalle de pedido (`/pedido/:id`)
 
 - **Archivos:** `frontend/src/pages/MisPedidos.tsx`, `frontend/src/components/profile/OrderCard.tsx`, `frontend/src/App.tsx`, `frontend/src/services/orderService.ts`, `backend/src/controllers/order.controller.ts`.
 - **Qué hacer:**
@@ -102,7 +88,7 @@
 - **Por qué:** los links "Ver Detalle" estaban rotos (ruta inexistente) y se eliminaron en beta.11. La funcionalidad es útil para el cliente.
 - **Nota:** `orderService.getOrderById` se mantuvo en el service para cuando se reconecte.
 
-#### 6. Búsqueda en descripción + tags
+#### 5. Búsqueda en descripción + tags
 
 - **Archivos:** `backend/src/models/Product.ts` (ampliar `findAllWithFilters`), `frontend/src/hooks/useProducts.ts` (ya tiene debounce).
 - **Qué hacer:**
@@ -110,13 +96,13 @@
   - Frontend: sin cambios (ya envía `search`).
 - **Por qué:** escalar el buscador para cuando el catálogo crezca.
 
-#### 7. Botón flotante de WhatsApp (mobile)
+#### 6. Botón flotante de WhatsApp (mobile)
 
 - **Archivos:** `frontend/src/components/layout/Layout.tsx` (agregar botón flotante).
 - **Qué hacer:**
   - Botón fijo en la esquina inferior derecha (verde WhatsApp).
   - Solo visible en mobile (`md:hidden`).
-  - Abre `https://wa.me/56975303324` con mensaje predefinido.
+  - Abre `https://api.whatsapp.com/send?phone=56975303324` con mensaje predefinido (usar `api.whatsapp.com`, no `wa.me`).
 - **Por qué:** mejora la experiencia en mobile.
 
 ---
@@ -125,14 +111,14 @@
 
 | #   | Tarea                                            | ¿Hecho? | Tiempo estimado |
 | --- | ------------------------------------------------ | ------- | --------------- |
-| 8   | **Tests** (hooks críticos + `calculateSubtotal`) | [ ]     | 3-4 horas       |
-| 9   | **SEO básico** (sitemap, metadatos por producto) | [ ]     | 2 horas         |
-| 10  | **Analítica** (Vercel Analytics o Plausible)     | [ ]     | 1 hora          |
-| 11  | **PWA** (opcional)                               | [ ]     | 3-4 horas       |
+| 7   | **Tests** (hooks críticos + `calculateSubtotal`) | [ ]     | 3-4 horas       |
+| 8   | **SEO básico** (sitemap, metadatos por producto) | [ ]     | 2 horas         |
+| 9   | **Analítica** (Vercel Analytics o Plausible)     | [ ]     | 1 hora          |
+| 10  | **PWA** (opcional)                               | [ ]     | 3-4 horas       |
 
 ### Detalle de cada tarea
 
-#### 8. Tests
+#### 7. Tests
 
 - **Qué hacer:**
   - Tests unitarios de `calculateSubtotal` (backend).
@@ -141,7 +127,7 @@
 - **Por qué:** para no romper nada al refactorizar.
 - **Nota:** hay tests en backend (`auth.test.ts`, `product.test.ts`) → **validar** si cubren lo que pide esta tarea antes de marcarla.
 
-#### 9. SEO básico
+#### 8. SEO básico
 
 - **Qué hacer:**
   - Sitemap (`sitemap.xml`).
@@ -149,19 +135,62 @@
   - `robots.txt`.
 - **Por qué:** para aparecer en Google.
 
-#### 10. Analítica
+#### 9. Analítica
 
 - **Qué hacer:**
   - Vercel Analytics (free) o Plausible (free tier).
   - Saber qué buscan, qué ven, qué abandonan.
 - **Por qué:** sin caja registradora, la analítica web es la única fuente de datos.
 
-#### 11. PWA (opcional)
+#### 10. PWA (opcional)
 
 - **Qué hacer:**
   - Manifest + service worker.
   - Catálogo instalable en el celular.
 - **Por qué:** mejora la experiencia mobile (opcional).
+
+---
+
+## 🧹 Fase 4: Deuda técnica
+
+| #   | Tarea                                                        | ¿Hecho? | Tiempo estimado |
+| --- | ------------------------------------------------------------ | ------- | --------------- |
+| 11  | **`getErrorMessage` / `handle400Error` usan `any`**          | [ ]     | 30 min          |
+| 12  | **`CartItem` tipo importado desde `CartContext`**            | [ ]     | 30 min          |
+| 13  | **`ProductForm` `onSubmit: (data: any)`**                    | [ ]     | 30 min          |
+| 14  | **`useSupabaseUpload.ts` comentario de ruta desactualizado** | [ ]     | 5 min           |
+| 15  | **`MEJORAS.txt` ideas no migradas al ROADMAP** (si aplica)   | [ ]     | —               |
+
+### Detalle de cada tarea
+
+#### 11. `getErrorMessage` / `handle400Error` usan `any`
+
+- **Archivo:** `frontend/src/utils/errorMessages.ts`.
+- **Qué hacer:** cambiar `(error: any)` → `(error: unknown)` + estrechar.
+- **Por qué:** convención del proyecto (sin `any`).
+
+#### 12. `CartItem` tipo importado desde `CartContext`
+
+- **Archivo:** `frontend/src/components/cart/CartItem.tsx` (importa tipo desde `context/CartContext`).
+- **Qué hacer:** mover el tipo `CartItem` a `types/index.ts` (junto a `Product` y `CropData`) y actualizar imports.
+- **Por qué:** desacoplar componente → contexto; tipos compartidos en `types/`.
+
+#### 13. `ProductForm` `onSubmit: (data: any)`
+
+- **Archivo:** `frontend/src/components/admin/products/ProductForm.tsx`.
+- **Qué hacer:** tipar `onSubmit` con `CreateProductData` (o `UpdateProductData`).
+- **Por qué:** convención del proyecto (sin `any`).
+
+#### 14. `useSupabaseUpload.ts` comentario de ruta desactualizado
+
+- **Archivo:** `frontend/src/hooks/useSupabaseUpload.ts` (línea 1).
+- **Qué hacer:** cambiar `// 📁 frontend/src/hooks/use-supabase-upload.ts` → `// 📁 frontend/src/hooks/useSupabaseUpload.ts`.
+- **Por qué:** cosmético, consistencia.
+
+#### 15. `MEJORAS.txt` ideas no migradas al ROADMAP
+
+- **Qué hacer:** revisar si alguna idea de `MEJORAS.txt` (eliminado) no está en el ROADMAP y agregarla.
+- **Por qué:** no perder ideas útiles.
 
 ---
 
