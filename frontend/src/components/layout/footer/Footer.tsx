@@ -14,7 +14,9 @@
  * - Accesible con aria-label
  * - Responsive (mobile-first)
  * 
- * 🆕 Link a /retiro (Retiro en tienda)
+ * 🆕 Links a /envios-y-retiros con URL canónica:
+ * - "Envíos y retiros" → /envios-y-retiros (tab Envíos)
+ * - "Retiro en tienda" → /envios-y-retiros?tab=retiro (URL directa, sin redirect)
  */
 
 import { Link } from "react-router-dom";
@@ -43,9 +45,6 @@ export default function Footer() {
             <p className="text-white/80 text-sm leading-relaxed">
               {empresaConfig.descripcion}
             </p>
-            <p className="text-white/60 text-sm mt-2">
-              Más de 10 años de experiencia en Valparaíso.
-            </p>
             <FooterSocial social={empresaConfig.social} />
           </div>
 
@@ -68,10 +67,10 @@ export default function Footer() {
                   🚚 Envíos y retiros
                 </Link>
               </li>
-              {/* 🆕 Retiro en tienda */}
+              {/* 🆕 Retiro en tienda: URL canónica directa (sin redirect) */}
               <li>
                 <Link 
-                  to="/retiro" 
+                  to="/envios-y-retiros?tab=retiro" 
                   className="text-white/80 hover:text-[#FFD93D] transition-colors hover:translate-x-1 inline-block"
                 >
                   🏪 Retiro en tienda

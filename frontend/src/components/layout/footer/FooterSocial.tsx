@@ -14,6 +14,7 @@
  * - Reutilizable en otras partes de la app
  * - Colores reales de cada red social
  * - Usa empresaConfig.social (url + color + label)
+ * - DRY: array de redes + .map() (fácil agregar una red nueva)
  * 
  * @param {Object} props
  * @param {Object} props.social - Objeto con las redes sociales
@@ -24,6 +25,7 @@
  */
 
 import { FaFacebook, FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa";
+import type { IconType } from "react-icons";
 
 // =============================================
 // 📦 TIPOS
@@ -44,60 +46,39 @@ interface FooterSocialProps {
   };
 }
 
+interface RedConfig {
+  icon: IconType;
+  data: SocialNetwork;
+}
+
 // =============================================
 // 🖥️ COMPONENTE PRINCIPAL
 // =============================================
 
 export function FooterSocial({ social }: FooterSocialProps) {
+  // Array de redes: agregar una nueva red = agregar una línea acá
+  const redes: RedConfig[] = [
+    { icon: FaFacebook, data: social.facebook },
+    { icon: FaInstagram, data: social.instagram },
+    { icon: FaTiktok, data: social.tiktok },
+    { icon: FaWhatsapp, data: social.whatsapp },
+  ];
+
   return (
     <div className="flex gap-3 mt-4">
-      {/* Facebook */}
-      <a
-        href={social.facebook.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ backgroundColor: social.facebook.color }}
-        className="hover:opacity-80 text-white p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-lg"
-        aria-label={social.facebook.label}
-      >
-        <FaFacebook size={18} />
-      </a>
-
-      {/* Instagram */}
-      <a
-        href={social.instagram.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ backgroundColor: social.instagram.color }}
-        className="hover:opacity-80 text-white p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-lg"
-        aria-label={social.instagram.label}
-      >
-        <FaInstagram size={18} />
-      </a>
-
-      {/* TikTok */}
-      <a
-        href={social.tiktok.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ backgroundColor: social.tiktok.color }}
-        className="hover:opacity-80 text-white p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-lg"
-        aria-label={social.tiktok.label}
-      >
-        <FaTiktok size={18} />
-      </a>
-
-      {/* WhatsApp */}
-      <a
-        href={social.whatsapp.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ backgroundColor: social.whatsapp.color }}
-        className="hover:opacity-80 text-white p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-lg"
-        aria-label={social.whatsapp.label}
-      >
-        <FaWhatsapp size={18} />
-      </a>
+      {redes.map(({ icon: Icon, data }) => (
+        <a
+          key={data.label}
+          href={data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ backgroundColor: data.color }}
+          className="hover:opacity-80 text-white p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-lg"
+          aria-label={data.label}
+        >
+          <Icon size={18} />
+        </a>
+      ))}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// 📁 frontend/src/components/layout/FooterColumn.tsx
+// 📁 frontend/src/components/layout/footer/FooterColumn.tsx
 
 /**
  * 📌 FOOTER COLUMN
@@ -17,13 +17,15 @@
  * @param {Object} props
  * @param {string} props.title - Título de la columna
  * @param {string} props.icon - Emoji o icono del título
- * @param {React.ReactNode} props.children - Contenido de la columna
+ * @param {ReactNode} props.children - Contenido de la columna
  */
+
+import type { ReactNode } from "react";
 
 interface FooterColumnProps {
   title: string;
   icon: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export function FooterColumn({ title, icon, children }: FooterColumnProps) {

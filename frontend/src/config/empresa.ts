@@ -25,7 +25,7 @@ export const empresaConfig = {
   // 📌 INFORMACIÓN BÁSICA
   // =============================================
   nombre: 'Comercial Uruguay',
-  descripcion: 'Todo lo que necesitas en un solo lugar. Más de 10 años en Valparaíso ofreciendo productos de calidad y atención cercana.',
+  descripcion: 'Todo lo que necesitas en un solo lugar. Más de 15 años en Valparaíso ofreciendo productos de calidad y atención cercana.',
 
   // =============================================
   // 📞 CONTACTO
