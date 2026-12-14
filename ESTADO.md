@@ -2,8 +2,8 @@
 
 > **Fuente única de verdad del estado actual.**
 > Pega este archivo junto con `PROMPT.md` al inicio de cada chat nuevo.
-> **Última actualización:** 2026-12-01
-> **Versión del proyecto:** v1.2.0-beta.10
+> **Última actualización:** 2026-12-14
+> **Versión del proyecto:** v1.2.0-beta.11
 
 ---
 
@@ -66,12 +66,24 @@ Leyenda: ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 | **ProfileOrdersTab**    | `ProfileOrdersTab.tsx`    | -                         | ✅     |
 | **OrderCard**           | `OrderCard.tsx`           | -                         | ✅     |
 | **ProfileField**        | `ProfileField.tsx`        | -                         | ✅     |
+| **LegalPage**           | `LegalPage.tsx`           | -                         | ✅     |
+| **Términos**            | `Terminos.tsx`            | -                         | ✅     |
+| **Privacidad**          | `Privacidad.tsx`          | -                         | ✅     |
 
 ---
 
 ## 🕒 Últimos cambios
 
 > Resumen ultra-corto de lo último que se hizo. El detalle completo está en [`CHANGELOG.md`](./CHANGELOG.md).
+
+### v1.2.0-beta.11 — 2026-12-14
+
+- **Módulo legal unificado:** `data/legal/types.ts` (bloques tipados: `LegalInline`, `LegalBlock`, `LegalSection`, `LegalDocument`), `LegalPage.tsx` renderiza bloques (`paragraph`, `list`, `contact`), `terminos.ts` y `privacidad.ts` migrados a `LegalDocument`.
+- **Negritas, listas reales y contacto semántico:** soporte inline (`bold`, `email`→`mailto:`, `phone`→`tel:`), listas `<ul>`/`<ol>`, bloque `contact` con `<br />`.
+- **`Terminos.tsx` y `Privacidad.tsx`:** ambos usan `LegalPage` + spread (`{...data}`), consistentes y delgados.
+- **Limpieza de rutas:** `/retiro` redirige a `/envios-y-retiros?tab=retiro` (`<Navigate replace />`), eliminados `Envios.tsx` y `RetiroTienda.tsx` (huérfanos/obsoletos).
+- **Limpieza de pedidos:** eliminado `DetallePedido.tsx` (huérfano); quitados los links rotos a `/pedido/:id` en `MisPedidos.tsx` y `OrderCard.tsx`.
+- **Fix:** `Privacidad.tsx` ya no usa `new Date()` para la fecha de actualización (fecha fija `"01 de diciembre de 2026"`).
 
 ### v1.2.0-beta.10 — 2026-12-01
 

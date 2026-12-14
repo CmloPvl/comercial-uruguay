@@ -2,13 +2,14 @@
 
 > Registro de cambios por versión.
 > Sigue [Keep a Changelog](https://keepachangelog.com/es/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
-> **Última actualización:** 2026-10-30
+> **Última actualización:** 2026-12-14
 
 ---
 
 ## 📑 Índice de versiones
 
 - [[Unreleased]](#unreleased)
+- [v1.2.0-beta.11 — 2026-12-14](#v120-beta11--2026-12-14)
 - [v1.2.0-beta.10 — 2026-12-01](#v120-beta10--2026-12-01)
 - [v1.2.0-beta.9 — 2026-11-17](#v120-beta9--2026-11-17)
 - [v1.2.0-beta.8 — 2026-11-13](#v120-beta8--2026-11-13)
@@ -50,6 +51,46 @@
 ### Corregido 🐛
 
 - _(vacío por ahora)_
+
+---
+
+## [v1.2.0-beta.11] — 2026-12-14
+
+### Agregado ✨
+
+- **Módulo legal unificado con bloques tipados**
+  - `data/legal/types.ts` (nuevo): `LegalInline`, `LegalBlock`, `LegalSection`, `LegalDocument`.
+  - `components/legal/LegalPage.tsx`: renderiza bloques (`paragraph`, `list`, `contact`) con subcomponentes internos.
+  - `data/legal/terminos.ts` migrado a `LegalDocument` (19 secciones en bloques).
+  - `data/legal/privacidad.ts` migrado a `LegalDocument` (11 secciones en bloques).
+  - Soporte de negritas inline (`{ bold }`), email (`{ email }` → `mailto:`), teléfono (`{ phone }` → `tel:`).
+  - Listas reales (`<ul>` / `<ol>`) y bloque de contacto con `<br />` semántico.
+  - `Terminos.tsx` y `Privacidad.tsx` usan spread (`{...data}`) → consistencia y escalabilidad.
+
+### Cambiado 🔄
+
+- `pages/Terminos.tsx`: props una por una → spread `{...terminosData}` (consistencia con `Privacidad.tsx`).
+- `pages/Privacidad.tsx`: refactorizado para usar `LegalPage` + `privacidadData` (antes hardcodeado).
+- `App.tsx`: `/retiro` ahora redirige a `/envios-y-retiros?tab=retiro` (`<Navigate replace />`) → backward compatible con los 5 links existentes.
+- `App.tsx`: import de `RetiroTienda` eliminado, `Navigate` agregado.
+- `OrderCard.tsx`: eliminado `<Link to="/pedido/:id">` y botón "Ver detalles →" (ruta inexistente).
+- `MisPedidos.tsx`: eliminado `<Link to="/pedido/:id">` y botón "Ver Detalle →" (ruta inexistente).
+
+### Corregido 🐛
+
+- **Links rotos a `/pedido/:id`** en `MisPedidos` y `OrderCard` → eliminados (la ruta nunca existió; los links llevaban a 404).
+- **`Privacidad.tsx` usaba `new Date()`** para la fecha de actualización → ahora usa fecha fija `"01 de diciembre de 2026"` (coherente con `terminos.ts`).
+- **Doble propósito de retiro** (`/retiro` standalone vs `/envios-y-retiros?tab=retiro`) → unificado con redirect.
+
+### Eliminado 🗑️
+
+- `pages/DetallePedido.tsx` (huérfano: sin ruta, sin imports; se reconectará cuando se implemente el detalle de pedido).
+- `pages/Envios.tsx` (huérfano: sin ruta, sin links).
+- `pages/RetiroTienda.tsx` (obsoleto: reemplazado por `/envios-y-retiros?tab=retiro`).
+
+### SQL aplicado en Supabase
+
+Ninguno nuevo (cambios solo de frontend).
 
 ---
 

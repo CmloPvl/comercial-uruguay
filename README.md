@@ -1,7 +1,7 @@
 # 🏪 Comercial Uruguay — Catálogo Virtual
 
 **Estado:** En desarrollo activo
-**Versión:** v1.2.0-beta.6
+**Versión:** v1.2.0-beta.11
 **Tipo:** Catálogo vitrina con pedidos por WhatsApp
 **Desarrollador:** Camilo Riquelme
 **Ubicación del negocio:** Valparaíso, Chile
@@ -76,12 +76,14 @@ Mejorar la experiencia de venta del local mediante una vitrina digital que:
 - Destacados (elegidos manualmente por el admin).
 - Packs promocionales (ej: "3 por $1000").
 - Stock por WhatsApp (si no hay stock real).
+- Productos relacionados y "Compartir por WhatsApp" en el detalle.
 
 ### Pedidos
 
 - Carrito de compras.
 - Generación de pedido por WhatsApp.
 - Confirmación de stock en el local.
+- Listado de pedidos en "Mis Pedidos" y en el perfil.
 
 ### Admin
 
@@ -91,7 +93,15 @@ Mejorar la experiencia de venta del local mediante una vitrina digital que:
 - Gestión de usuarios.
 - Marcar productos como destacados.
 - Configurar packs promocionales.
-- Subir múltiples imágenes (Supabase Storage).
+- Subir múltiples imágenes (Supabase Storage) con recorte (cropper).
+
+### Información
+
+- Páginas de **Envíos y Retiros** (con tabs y URL directa `?tab=retiro`).
+- **Preguntas Frecuentes** (FAQ).
+- **Nosotros** (historia, misión, visión, valores, equipo).
+- **Contacto** (formulario que envía por WhatsApp).
+- **Términos y Condiciones** y **Política de Privacidad** (páginas legales con `LegalPage` reutilizable).
 
 ---
 
@@ -181,6 +191,7 @@ Mejorar la experiencia de venta del local mediante una vitrina digital que:
   - `src/pages/` → conexión UI + lógica.
   - `src/context/` → estado global (auth).
   - `src/services/` → comunicación con el backend.
+  - `src/data/` → datos puros (ej: `data/legal/` con Términos y Privacidad).
   - `src/utils/` → helpers (toasts, mensajes).
   - `src/config/` → configuración centralizada (empresa).
 
@@ -238,6 +249,7 @@ El objetivo es doble:
 - [ ] **Tests**: al menos tests de los hooks críticos (`useCarrito`, `useProducts`) y de `calculateSubtotal`.
 - [ ] **PWA**: catálogo instalable/offline (opcional).
 - [ ] **E-commerce en vivo**: cuando el negocio implemente caja registradora.
+- [ ] **Detalle de pedido**: reconectar `DetallePedido` con ruta `/pedido/:id` + link desde `MisPedidos`/`OrderCard` + refactor SoC.
 
 ---
 
@@ -249,7 +261,12 @@ El objetivo es doble:
 
 ## 🤝 Contribuir
 
-... 3. Haz un fork, crea una rama y envía un pull request.
+Este es un proyecto personal/familiar. Si quieres contribuir:
+
+1. Haz un fork del repositorio.
+2. Crea una rama (`feat/nombre-corto` o `fix/nombre-corto`).
+3. Sigue las convenciones de [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+4. Envía un pull request.
 
 ---
 

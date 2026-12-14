@@ -19,9 +19,10 @@
  * - Comentarios explicativos por sección
  * 
  * 🆕 Ruta /preguntas-frecuentes agregada
+ * 🆕 /retiro redirige a /envios-y-retiros?tab=retiro (backward compatible)
  */
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from 'react-hot-toast';
 
 // =============================================
@@ -36,7 +37,6 @@ import Privacidad from './pages/Privacidad';
 import Nosotros from './pages/Nosotros';
 import Contacto from './pages/Contacto';
 import PreguntasFrecuentes from './pages/PreguntasFrecuentes';  // 🆕
-import RetiroTienda from './pages/RetiroTienda';
 import EnviosYRetiros from "./pages/EnviosYRetiros";
 import NotFound from './pages/NotFound';
 
@@ -138,8 +138,15 @@ function App() {
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes />} />  {/* 🆕 */}
-        <Route path="/retiro" element={<RetiroTienda />} />
+        
+        {/* Envíos y Retiros - página unificada con tabs */}
         <Route path="/envios-y-retiros" element={<EnviosYRetiros />} />
+        
+        {/* /retiro redirige a la página unificada con tabs (backward compatible) */}
+        <Route
+          path="/retiro"
+          element={<Navigate to="/envios-y-retiros?tab=retiro" replace />}
+        />
 
         {/* =============================================
         👤 RUTAS PROTEGIDAS (requieren autenticación)

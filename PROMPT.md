@@ -1,8 +1,8 @@
 # 🏪 PROMPT — Comercial Uruguay
 
 > **Contexto para agentes IA.** Pega este archivo al inicio de cada chat nuevo, junto con `ESTADO.md`.
-> **Última actualización:** 2026-12-01
-> **Versión del proyecto:** v1.2.0-beta.10
+> **Última actualización:** 2026-12-14
+> **Versión del proyecto:** v1.2.0-beta.11
 
 ---
 
@@ -136,22 +136,22 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 
 ## ⚙️ Decisiones técnicas
 
-| Decisión                                    | Elegido                                                     | Descartado                                    | Motivo                                                                                                                     |
-| ------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Acceso a BD**                             | SQL puro con `pg` (`node-postgres`)                         | Prisma 7.9.0                                  | El código actual ya usa SQL puro y funciona. Prisma queda **instalado pero NO usado**; no agregar código nuevo con Prisma. |
-| **Base de datos**                           | PostgreSQL en Supabase                                      | MySQL / SQLite                                | Supabase ya está integrado (Storage + Auth).                                                                               |
-| **Autenticación**                           | JWT + bcryptjs                                              | Supabase Auth                                 | Control total sobre el flujo y los roles.                                                                                  |
-| **Validación**                              | Zod (frontend + backend)                                    | Yup / Joi                                     | Tipado nativo con TypeScript.                                                                                              |
-| **Estilos**                                 | Tailwind + shadcn/ui                                        | CSS Modules / Styled Components               | Consistencia y velocidad.                                                                                                  |
-| **Notificaciones**                          | react-hot-toast                                             | react-toastify                                | Ligero y con `iconTheme`.                                                                                                  |
-| **Email**                                   | Resend                                                      | Nodemailer                                    | API simple y buena entregabilidad.                                                                                         |
-| **Cropper**                                 | Canvas + Supabase Storage                                   | Guardar coordenadas                           | La imagen recortada se sube a Supabase y se reemplaza la URL.                                                              |
-| **WhatsApp**                                | `api.whatsapp.com/send`                                     | `wa.me`                                       | `wa.me` corrompe redirigir.                                                                                                |
-| **Autenticación (401 en `/auth/password`)** | 400 + excluir `/auth/password` del interceptor              | 401 (expulsaba al usuario)                    | 401 = no autenticado; 400 = datos inválidos.                                                                               |
-| **User unificado**                          | `types/index.ts`                                            | Dos interfaces (`AuthContext`, `userService`) | Un solo `User` en todo el proyecto.                                                                                        |
-| **Validación del perfil**                   | `profile.schema.ts` + campos exportados de `auth.schema.ts` | Duplicar reglas                               | Reutiliza validaciones sin duplicar.                                                                                       |
-
-> ⚠️ **Prisma:** está en `package.json` pero **no se usa**. Si en el futuro se decide usarlo, documentarlo aquí y en `CHANGELOG.md`. Si no, considerar desinstalarlo en una limpieza futura.
+| Decisión                                    | Elegido                                                     | Descartado                                    | Motivo                                                                                           |
+| ------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Acceso a BD**                             | SQL puro con `pg` (`node-postgres`)                         | ORM (Prisma, TypeORM, etc.)                   | El código actual ya usa SQL puro y funciona. No se usa ningún ORM.                               |
+| **Base de datos**                           | PostgreSQL en Supabase                                      | MySQL / SQLite                                | Supabase ya está integrado (Storage + Auth).                                                     |
+| **Autenticación**                           | JWT + bcryptjs                                              | Supabase Auth                                 | Control total sobre el flujo y los roles.                                                        |
+| **Validación**                              | Zod (frontend + backend)                                    | Yup / Joi                                     | Tipado nativo con TypeScript.                                                                    |
+| **Estilos**                                 | Tailwind + shadcn/ui                                        | CSS Modules / Styled Components               | Consistencia y velocidad.                                                                        |
+| **Notificaciones**                          | react-hot-toast                                             | react-toastify                                | Ligero y con `iconTheme`.                                                                        |
+| **Email**                                   | Resend                                                      | Nodemailer                                    | API simple y buena entregabilidad.                                                               |
+| **Cropper**                                 | Canvas + Supabase Storage                                   | Guardar coordenadas                           | La imagen recortada se sube a Supabase y se reemplaza la URL.                                    |
+| **WhatsApp**                                | `api.whatsapp.com/send`                                     | `wa.me`                                       | `wa.me` corrompe redirigir.                                                                      |
+| **Autenticación (401 en `/auth/password`)** | 400 + excluir `/auth/password` del interceptor              | 401 (expulsaba al usuario)                    | 401 = no autenticado; 400 = datos inválidos.                                                     |
+| **User unificado**                          | `types/index.ts`                                            | Dos interfaces (`AuthContext`, `userService`) | Un solo `User` en todo el proyecto.                                                              |
+| **Validación del perfil**                   | `profile.schema.ts` + campos exportados de `auth.schema.ts` | Duplicar reglas                               | Reutiliza validaciones sin duplicar.                                                             |
+| **Datos legales**                           | Bloques tipados (`LegalBlock`) en `data/legal/types.ts`     | Strings con `whitespace-pre-line`             | Listas reales, negritas inline, contacto semántico; extensible por unión discriminada.           |
+| **Detalle de pedido**                       | Pendiente (se eliminó `DetallePedido.tsx`)                  | Mantener componente desconectado              | La ruta `/pedido/:id` no existía; se limpiaron links rotos. Se reconectará cuando se implemente. |
 
 ---
 
@@ -195,6 +195,7 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 - **Servicios:** `camelCase.ts` con sufijo `Service` (ej: `productService.ts`).
 - **Utilidades:** `camelCase.ts` (ej: `errorMessages.ts`).
 - **Tipos:** `PascalCase.ts` (ej: `Product.ts`).
+- **Datos:** `camelCase.ts` (ej: `terminos.ts`, `privacidad.ts`).
 
 ### Orden de imports
 
@@ -228,6 +229,16 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 - **No:** `any`. Si es necesario, usar `unknown` y estrechar.
 - **Sí:** `type` para uniones y `interface` para objetos extensibles.
 
+### Datos legales
+
+- Los textos legales viven en `data/legal/*.ts` (data pura, sin JSX).
+- Se renderizan con `components/legal/LegalPage.tsx` (presentacional).
+- Las páginas (`pages/Terminos.tsx`, `pages/Privacidad.tsx`) solo conectan datos + componente (spread: `{...data}`).
+- El modelo de bloques está en `data/legal/types.ts`:
+  - `LegalInline`: `string | { bold } | { email } | { phone }`.
+  - `LegalBlock`: `paragraph | list | contact`.
+  - Para agregar un bloque nuevo: sumar a la unión en `types.ts` y manejarlo en `LegalPage.tsx`.
+
 ---
 
 ## 📂 Estructura de carpetas
@@ -246,11 +257,12 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 
 ### Frontend (responsabilidades)
 
-- `components/` → UI (admin, auth, cart, common, home, layout, products, ui).
+- `components/` → UI (admin, auth, cart, common, home, info, layout, legal, products, profile, ui).
 - `hooks/` → lógica (useProducts, useCarrito, useImageCropper, etc.).
-- `context/` → estado global (AuthContext).
+- `context/` → estado global (AuthContext, CartContext).
 - `services/` → comunicación con el backend (productService, etc.).
 - `pages/` → conexión UI + lógica (Home, Productos, Admin, etc.).
+- `data/` → datos puros (legal/terminos.ts, legal/privacidad.ts, legal/types.ts).
 - `utils/` → helpers (errorMessages.ts).
 - `config/` → configuración centralizada (empresa.ts).
 - `lib/` → Supabase (supabase.ts).
@@ -280,10 +292,12 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 | **`ProfileOrdersTab`**    | `components/profile/`  | Pestaña de pedidos                          |
 | **`OrderCard`**           | `components/profile/`  | Card individual de pedido                   |
 | **`ProfileField`**        | `components/profile/`  | Input reutilizable (label + input + error)  |
+| **`LegalPage`**           | `components/legal/`    | Renderiza un `LegalDocument` por bloques    |
 | **`PreguntasFrecuentes`** | `pages/`               | Página de preguntas frecuentes              |
 
 > 🆕 **Cropper:** al guardar crop, sube imagen recortada a Supabase y reemplaza la URL original.
 > 🆕 **ProductoDetalle:** incluye botón "Compartir por WhatsApp" y sección "Productos relacionados".
+> 🆕 **LegalPage:** renderiza bloques tipados (`paragraph`, `list`, `contact`) con inline (`bold`, `email`, `phone`).
 
 ### Hooks
 
@@ -299,6 +313,7 @@ Mejorar la venta del local mediante una vitrina digital que permita:
 | **`useImageCropper`**     | `hooks/`  | Lógica del editor de recorte                                                 |
 | **`useProductoDetalle`**  | `hooks/`  | Detalle + relacionados + compartir                                           |
 | **`usePerfil`**           | `hooks/`  | Perfil: datos, contraseña, pedidos, validación Zod, `fieldErrors`, `isDirty` |
+| **`useSupabaseUpload`**   | `hooks/`  | Subida de archivos a Supabase Storage (renombrado de `use-supabase-upload`)  |
 
 ---
 
@@ -352,9 +367,12 @@ Contenido: datos de contacto, ubicación, redes, horarios, beneficios, año actu
 | **Helper ejemplo**   | `utils/errorMessages.ts`              | Toasts centralizados       |
 | **Contexto ejemplo** | `context/AuthContext.tsx`             | Autenticación global       |
 | **Config ejemplo**   | `config/empresa.ts`                   | Configuración centralizada |
+| **Datos legales**    | `data/legal/terminos.ts`              | Contenido legal en bloques |
+| **Tipos legales**    | `data/legal/types.ts`                 | Modelo de bloques tipados  |
 
 > 🆕 **Tipos clave:** `CropData` (en `services/productService.ts`) — incluye `x`, `y`, `width`, `height`, `zoom`, `aspect`.
 > 🆕 **Helpers clave:** `getCroppedImg` (en `components/admin/ImageCropper.tsx`) — genera la imagen recortada real con Canvas y la sube a Supabase.
+> 🆕 **Tipos legales:** `LegalInline`, `LegalBlock`, `LegalSection`, `LegalDocument` (en `data/legal/types.ts`).
 
 ---
 
@@ -449,12 +467,12 @@ Ejemplo: `feat: agregar productos relacionados en detalle`
 | Doble header en crear/editar                   | Header manual en la página + header en `ProductForm`                            | Usar solo `ProductFormHeader`                                                                |
 | Producto con stock 0 no se agrega al carrito   | Backend validaba `stock < quantity` (0 < 1 = true)                              | Usar `stock > 0 && stock < quantity`                                                         |
 | Encoding roto en MD                            | Archivo guardado en Windows-1252                                                | Guardar como UTF-8 sin BOM                                                                   |
-| `Prisma` genera ruido                          | Está instalado pero no se usa                                                   | No agregar código nuevo con Prisma; considerar desinstalarlo                                 |
 | Emojis en WhatsApp se ven como `�`             | Se usaba `wa.me` (redirige y corrompe)                                          | Usar `api.whatsapp.com/send` + `encodeURIComponent`                                          |
 | Crop no se aplica en catálogo                  | `ProductCard` usaba `background-image`                                          | La imagen recortada se guarda en Supabase como nueva URL                                     |
 | Stock 0 bloquea agregar al carrito             | Backend validaba `stock < quantity`                                             | Usar `stock > 0 && stock < quantity` (ya corregido)                                          |
 | **401 en `/auth/password` expulsa al usuario** | El interceptor de `api.ts` cierra sesión ante cualquier 401.                    | Excluir `/auth/password` del interceptor + backend devuelve 400 (no 401).                    |
 | **`fieldErrors` no se muestran**               | El hook no los expone o el componente no los usa.                               | Exponer `profileFieldErrors` y `passwordFieldErrors` en el hook y usarlos en `ProfileField`. |
+| **Link roto a `/pedido/:id`**                  | La ruta nunca existió; `DetallePedido.tsx` estaba sin ruteo.                    | Se eliminaron los links; pendiente reconectar el detalle de pedido.                          |
 
 ---
 
@@ -474,3 +492,4 @@ Ejemplo: `feat: agregar productos relacionados en detalle`
 - [`ESTADO.md`](./ESTADO.md) — Estado actual del proyecto (módulos, últimos cambios).
 - [`CHANGELOG.md`](./CHANGELOG.md) — Historial completo de cambios por versión.
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — Flujo de trabajo, commits, cómo contribuir.
+- [`ROADMAP.md`](./ROADMAP.md) — Plan de trabajo por fases.

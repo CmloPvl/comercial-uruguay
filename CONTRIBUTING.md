@@ -1,7 +1,7 @@
 # 🤝 CONTRIBUTING — Comercial Uruguay
 
 > Guía de flujo de trabajo, convenciones y cómo contribuir al proyecto.
-> **Última actualización:** 2026-10-30
+> **Última actualización:** 2026-12-14
 
 ---
 
@@ -26,7 +26,6 @@
 - **Antes de cada commit**: revisa el [Checklist antes de commit](#checklist-antes-de-commit).
 - **Antes de cada push**: revisa el [Checklist antes de push](#checklist-antes-de-push).
 - **Al final de cada sesión con IA**: revisa [Cómo actualizar los MD](#cómo-actualizar-los-md).
-
 
 ---
 
@@ -99,7 +98,7 @@ Se sigue una adaptación de [Conventional Commits](https://www.conventionalcommi
 
 - `feat: agregar productos relacionados en detalle`
 - `fix: corregir category_name en ProductCard`
-- `docs: actualizar CHANGELOG y README (v1.2.0-beta.6)`
+- `docs: actualizar CHANGELOG y README (v1.2.0-beta.11)`
 - `refactor: extraer lógica de carrito a useCarrito`
 
 **Formato del mensaje:**
@@ -108,7 +107,6 @@ Se sigue una adaptación de [Conventional Commits](https://www.conventionalcommi
 - Línea en blanco.
 - Cuerpo opcional con detalles.
 - Referencias a issues si aplica.
-
 
 ---
 
@@ -139,10 +137,11 @@ Se sigue una adaptación de [Conventional Commits](https://www.conventionalcommi
 
 ### Al inicio de cada chat nuevo
 
-1. Pega `PROMPT.md`.
-2. Pega `ESTADO.md`.
-3. Si es un bug, pega el fragmento de código relevante.
-4. Indica en una línea: **"Quiero hacer X"**.
+1. Pega `PROMPT.md` (contexto, reglas, stack, convenciones).
+2. Pega `ESTADO.md` (estado actual del proyecto).
+3. Pega `ROADMAP.md` (opcional — para saber qué sigue, si vas a tomar una tarea del plan).
+4. Si es un bug, pega el fragmento de código relevante.
+5. Indica en una línea: **"Quiero hacer X"**.
 
 ### Durante la sesión
 
@@ -161,7 +160,8 @@ Luego:
 
 1. Actualiza `ESTADO.md` con el resumen.
 2. Actualiza `CHANGELOG.md` con los cambios.
-3. Commit con mensaje descriptivo.
+3. Marca la tarea como `[x]` en `ROADMAP.md` (o bórrala si completaste la fase).
+4. Commit con mensaje descriptivo.
 
 ---
 
@@ -173,6 +173,7 @@ Luego:
 | `ESTADO.md`       | Al final de cada sesión (módulos + últimos cambios).      |
 | `CHANGELOG.md`    | Cada vez que haya un cambio funcional.                    |
 | `README.md`       | Si cambia la instalación, funcionalidades o roadmap.      |
+| `ROADMAP.md`      | Al completar una tarea (marcar `[x]` o borrar la fase).   |
 | `CONTRIBUTING.md` | Si cambia el flujo de trabajo o la convención de commits. |
 
 **Regla:** un cambio funcional = un ítem en `CHANGELOG.md` + actualización de `ESTADO.md`.
@@ -185,4 +186,4 @@ Luego:
 - [`ESTADO.md`](./ESTADO.md) — Estado actual del proyecto (módulos, últimos cambios).
 - [`CHANGELOG.md`](./CHANGELOG.md) — Historial completo de cambios por versión.
 - [`README.md`](./README.md) — Descripción general, instalación, funcionalidades.
-
+- [`ROADMAP.md`](./ROADMAP.md) — Plan de trabajo por fases.

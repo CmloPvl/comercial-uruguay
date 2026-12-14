@@ -1,3 +1,27 @@
+// 📁 frontend/src/pages/MisPedidos.tsx
+
+/**
+ * 📌 PÁGINA: MIS PEDIDOS
+ *
+ * Lista los pedidos del usuario autenticado.
+ *
+ * ✅ Buenas prácticas:
+ * - Usa `orderService.getOrders()` para traer los pedidos.
+ * - Maneja 4 estados: no autenticado, cargando, sin pedidos, con pedidos.
+ * - Badges de estado con colores de la paleta oficial.
+ * - Mobile-first (flex-col en mobile, flex-row en desktop).
+ *
+ * ⚠️ Deuda técnica conocida:
+ * - La lógica (fetch, estados) vive en el componente; debería estar en un hook
+ *   (`useMisPedidos.ts`) según SoC.
+ * - Usa `any` en el catch (debería ser `unknown` + `getErrorMessage`).
+ * - No usa el helper de toasts (`showErrorToastWithFallback`).
+ *
+ * 🆕 Sin links al detalle de pedido:
+ * - Antes cada card enlazaba a `/pedido/:id` (ruta inexistente → 404).
+ * - Se eliminó el link y el botón "Ver Detalle →" hasta implementar el detalle.
+ */
+
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/layout/Layout";
@@ -13,6 +37,7 @@ export default function MisPedidos() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Carga los pedidos cuando el usuario está autenticado
   useEffect(() => {
     if (isAuthenticated) {
       loadOrders();
@@ -34,7 +59,7 @@ export default function MisPedidos() {
     }
   };
 
-  // Estados de pedido con colores
+  // Estados de pedido con colores (paleta oficial)
   const getStatusBadge = (status: string) => {
     const statusMap: Record<string, { label: string; className: string }> = {
       'RECIBIDO': { label: '📩 Recibido', className: 'bg-[#FF6B81] text-white' },
@@ -151,55 +176,48 @@ export default function MisPedidos() {
           )}
         </div>
 
-        {/* Lista de pedidos */}
+        {/* Lista de pedidos (sin link al detalle: ruta /pedido/:id aún no existe) */}
         <div className="space-y-4">
           {orders.map((order) => {
             const status = getStatusBadge(order.status);
             return (
-              <Link to={`/pedido/${order.id}`} key={order.id}>
-                <Card className="border-2 border-[#00D2D3]/30 hover:border-[#7D5FFF] transition-all hover:shadow-xl cursor-pointer">
-                  <CardContent className="p-6">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                      {/* Info del pedido */}
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 flex-wrap">
-                          <span className="font-bold text-[#603060] text-lg">
-                            {order.orderNumber}
-                          </span>
-                          <Badge className={status.className}>
-                            {status.label}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-gray-500 mt-1">
-                          {new Date(order.createdAt).toLocaleDateString('es-CL', {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </p>
+              <Card
+                key={order.id}
+                className="border-2 border-[#00D2D3]/30 transition-all hover:shadow-xl"
+              >
+                <CardContent className="p-6">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    {/* Info del pedido */}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <span className="font-bold text-[#603060] text-lg">
+                          {order.orderNumber}
+                        </span>
+                        <Badge className={status.className}>
+                          {status.label}
+                        </Badge>
                       </div>
-
-                      {/* Total y acción */}
-                      <div className="flex items-center gap-4 w-full sm:w-auto">
-                        <div className="text-right">
-                          <p className="text-sm text-gray-500">Total</p>
-                          <p className="text-xl font-extrabold text-[#603060]">
-                            ${order.total.toLocaleString('es-CL')}
-                          </p>
-                        </div>
-                        <Button 
-                          variant="outline" 
-                          className="border-[#00D2D3] text-[#00D2D3] hover:bg-[#00D2D3]/10 hover:text-[#00D2D3]"
-                        >
-                          Ver Detalle →
-                        </Button>
-                      </div>
+                      <p className="text-sm text-gray-500 mt-1">
+                        {new Date(order.createdAt).toLocaleDateString('es-CL', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </p>
                     </div>
-                  </CardContent>
-                </Card>
-              </Link>
+
+                    {/* Total */}
+                    <div className="text-right w-full sm:w-auto">
+                      <p className="text-sm text-gray-500">Total</p>
+                      <p className="text-xl font-extrabold text-[#603060]">
+                        ${order.total.toLocaleString('es-CL')}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
         </div>

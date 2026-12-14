@@ -25,7 +25,7 @@
 
 import { useEffect, useState } from 'react'
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from '@/components/ui/dropzone'
-import { useSupabaseUpload } from '@/hooks/use-supabase-upload'
+import { useSupabaseUpload } from '@/hooks/useSupabaseUpload.ts'
 import { supabase, PRODUCTS_BUCKET } from '@/lib/supabase'
 import {
   showSuccessToast,

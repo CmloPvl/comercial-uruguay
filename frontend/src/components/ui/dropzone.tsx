@@ -2,7 +2,7 @@ import { CheckCircle, File, Loader2, Upload, X } from 'lucide-react'
 import { createContext, useCallback, useContext, type PropsWithChildren } from 'react'
 
 import { cn } from '@/lib/utils'
-import { type UseSupabaseUploadReturn } from '@/hooks/use-supabase-upload'
+import { type UseSupabaseUploadReturn } from '@/hooks/useSupabaseUpload.ts'
 import { Button } from '@/components/ui/button'
 
 export const formatBytes = (
