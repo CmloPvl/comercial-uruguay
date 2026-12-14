@@ -13,7 +13,8 @@
  * - Separa la lógica del diseño
  * - Reutilizable en otros componentes
  * - Fácil de testear
- * - Manejo de errores con toasts
+ * - Manejo de errores con toasts (helper centralizado)
+ * - Sin `any` (usa `unknown` + `getErrorMessage`)
  * 
  * @param {string} id - ID del producto a editar
  * @returns {Object} - Estados y funciones para editar publicaciones
@@ -21,9 +22,21 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-import { productService } from "../services/productService";
+import {
+  productService,
+  type Product,
+} from "../services/productService";
 import { categoryService, type Category } from "../services/categoryService";
+import {
+  showErrorToastWithFallback,
+  showSuccessToast,
+  productErrors,
+  successMessages,
+  getErrorMessage,
+} from "../utils/errorMessages";
+
+// Tipo del payload de actualización (parcial, sin campos autogenerados)
+type UpdateProductData = Partial<Omit<Product, "id" | "createdAt" | "updatedAt">>;
 
 export function useEditarPublicacion(id: string) {
   const navigate = useNavigate();
@@ -31,7 +44,7 @@ export function useEditarPublicacion(id: string) {
   // =============================================
   // 🎯 ESTADOS
   // =============================================
-  const [product, setProduct] = useState<any>(null);
+  const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -53,17 +66,13 @@ export function useEditarPublicacion(id: string) {
       setError(null);
       const data = await productService.getProductById(id);
       setProduct(data);
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al cargar el producto";
+    } catch (err: unknown) {
+      // Mensaje legible para el estado de error
+      const errorMessage = getErrorMessage(err);
       setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+
+      // Toast con el helper centralizado
+      showErrorToastWithFallback(err, productErrors.notFound);
     } finally {
       setLoading(false);
     }
@@ -77,15 +86,8 @@ export function useEditarPublicacion(id: string) {
       setLoadingCategories(true);
       const data = await categoryService.getCategories();
       setCategories(data);
-    } catch (error) {
-      toast.error("❌ Error al cargar categorías", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, productErrors.categoriesLoadFailed);
     } finally {
       setLoadingCategories(false);
     }
@@ -94,30 +96,14 @@ export function useEditarPublicacion(id: string) {
   // =============================================
   // 💾 ACTUALIZAR PRODUCTO
   // =============================================
-  const handleSubmit = async (productData: any) => {
+  const handleSubmit = async (productData: UpdateProductData) => {
     try {
       setSubmitting(true);
       await productService.updateProduct(id, productData);
-      toast.success("✅ Producto actualizado exitosamente", {
-        icon: "💾",
-        style: {
-          border: "2px solid #00D2D3",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+      showSuccessToast(successMessages.productUpdated);
       navigate("/admin/productos");
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al actualizar el producto";
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, productErrors.updateFailed);
     } finally {
       setSubmitting(false);
     }

@@ -12,15 +12,20 @@
  * - Separa la lógica del diseño
  * - Reutilizable en otros componentes
  * - Fácil de testear
- * - Manejo de errores con toasts
+ * - Manejo de errores con toasts (helper centralizado)
+ * - Sin `any` (usa `unknown` + `getErrorMessage`)
  * 
  * @returns {Object} - Estados y funciones del dashboard
  */
 
 import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
 import { adminService, type DashboardStats, type Order } from "../services/adminService";
 import { useAuth } from "../context/AuthContext";
+import {
+  showErrorToastWithFallback,
+  adminErrors,
+  getErrorMessage,
+} from "../utils/errorMessages";
 
 export function useAdminDashboard() {
   // =============================================
@@ -62,18 +67,13 @@ export function useAdminDashboard() {
       // Cargar pedidos recientes
       const ordersData = await adminService.getRecentOrders(5);
       setRecentOrders(ordersData);
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al cargar el dashboard";
+    } catch (err: unknown) {
+      // Mensaje para el estado de error (texto legible)
+      const errorMessage = getErrorMessage(err);
       setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
-      console.error("Error loading dashboard:", err);
+
+      // Toast con el helper centralizado (estilo + icono consistentes)
+      showErrorToastWithFallback(err, adminErrors.statsFailed);
     } finally {
       setLoading(false);
     }

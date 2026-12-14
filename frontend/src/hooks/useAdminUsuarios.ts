@@ -17,15 +17,22 @@
  * - Separa la lógica del diseño
  * - Reutilizable en otros componentes
  * - Fácil de testear
- * - Manejo de errores con toasts
+ * - Manejo de errores con toasts (helper centralizado)
+ * - Sin `any` (usa `unknown` + `getErrorMessage`)
  * - Modales de confirmación con shadcn/ui
  * 
  * @returns {Object} - Estados y funciones de admin usuarios
  */
 
 import { useState, useEffect, useMemo } from 'react';
-import toast from 'react-hot-toast';
 import { userService, type User } from '../services/userService';
+import {
+  showErrorToastWithFallback,
+  showSuccessToast,
+  userErrors,
+  successMessages,
+  getErrorMessage,
+} from '../utils/errorMessages';
 
 // 📊 Roles disponibles
 export const USER_ROLES = [
@@ -93,17 +100,13 @@ export function useAdminUsuarios() {
       setError(null);
       const data = await userService.getUsers(currentPage, itemsPerPage, searchTerm);
       setUsers(data.data || []);
-    } catch (err: any) {
-      const errorMessage = err.message || 'Error al cargar usuarios';
+    } catch (err: unknown) {
+      // Mensaje legible para el estado de error
+      const errorMessage = getErrorMessage(err);
       setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: '2px solid #FF6B81',
-          padding: '16px',
-          backgroundColor: '#FAF9E2',
-          color: '#303030',
-        },
-      });
+
+      // Toast con el helper centralizado
+      showErrorToastWithFallback(err, userErrors.notFound);
     } finally {
       setLoading(false);
     }
@@ -141,26 +144,10 @@ export function useAdminUsuarios() {
 
     try {
       await userService.updateUserRole(selectedUser.id, newRole);
-      toast.success(`✅ Rol de "${selectedUser.fullName}" actualizado a ${newRole}`, {
-        icon: '🔄',
-        style: {
-          border: '2px solid #00D2D3',
-          padding: '16px',
-          backgroundColor: '#FAF9E2',
-          color: '#303030',
-        },
-      });
+      showSuccessToast(successMessages.userRoleUpdated);
       await loadUsers();
-    } catch (err: any) {
-      const errorMessage = err.message || 'Error al cambiar rol';
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: '2px solid #FF6B81',
-          padding: '16px',
-          backgroundColor: '#FAF9E2',
-          color: '#303030',
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, userErrors.updateFailed);
     } finally {
       setRoleDialogOpen(false);
       setSelectedUser(null);
@@ -183,26 +170,10 @@ export function useAdminUsuarios() {
 
     try {
       await userService.deleteUser(selectedUser.id);
-      toast.success(`✅ "${selectedUser.fullName}" eliminado correctamente`, {
-        icon: '🗑️',
-        style: {
-          border: '2px solid #00D2D3',
-          padding: '16px',
-          backgroundColor: '#FAF9E2',
-          color: '#303030',
-        },
-      });
+      showSuccessToast(successMessages.userDeleted);
       await loadUsers();
-    } catch (err: any) {
-      const errorMessage = err.message || 'Error al eliminar usuario';
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: '2px solid #FF6B81',
-          padding: '16px',
-          backgroundColor: '#FAF9E2',
-          color: '#303030',
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, userErrors.deleteFailed);
     } finally {
       setDeleteDialogOpen(false);
       setSelectedUser(null);
@@ -225,27 +196,14 @@ export function useAdminUsuarios() {
 
     try {
       await userService.toggleUserActive(selectedUser.id);
-      const action = selectedUser.isActive ? 'desactivado' : 'activado';
-      toast.success(`✅ "${selectedUser.fullName}" ${action} correctamente`, {
-        icon: selectedUser.isActive ? '⏸️' : '▶️',
-        style: {
-          border: '2px solid #00D2D3',
-          padding: '16px',
-          backgroundColor: '#FAF9E2',
-          color: '#303030',
-        },
-      });
+      // Si estaba activo → se desactivó; si estaba inactivo → se activó
+      const successMessage = selectedUser.isActive
+        ? successMessages.userDeactivated
+        : successMessages.userActivated;
+      showSuccessToast(successMessage);
       await loadUsers();
-    } catch (err: any) {
-      const errorMessage = err.message || 'Error al cambiar estado';
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: '2px solid #FF6B81',
-          padding: '16px',
-          backgroundColor: '#FAF9E2',
-          color: '#303030',
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, userErrors.updateFailed);
     } finally {
       setToggleDialogOpen(false);
       setSelectedUser(null);

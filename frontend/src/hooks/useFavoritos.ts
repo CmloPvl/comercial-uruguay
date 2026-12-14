@@ -12,15 +12,22 @@
  * - Separa la lógica del diseño
  * - Reutilizable en otros componentes
  * - Fácil de testear
- * - Manejo de errores con toasts
+ * - Manejo de errores con toasts (helper centralizado)
+ * - Sin `any` (usa `unknown` + `getErrorMessage`)
  * 
  * @returns {Object} - Estados y funciones de favoritos
  */
 
 import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
 import { favoriteService, type Favorite } from "../services/favoriteService";
 import { useAuth } from "../context/AuthContext";
+import {
+  showErrorToastWithFallback,
+  showSuccessToast,
+  favoriteErrors,
+  successMessages,
+  getErrorMessage,
+} from "../utils/errorMessages";
 
 export function useFavoritos() {
   // =============================================
@@ -53,7 +60,7 @@ export function useFavoritos() {
    * 1. Activa el estado de carga
    * 2. Llama al servicio para obtener favoritos
    * 3. Actualiza el estado con los datos
-   * 4. Maneja errores con toast
+   * 4. Maneja errores con el helper de toasts
    */
   const loadFavorites = async () => {
     try {
@@ -61,17 +68,13 @@ export function useFavoritos() {
       setError(null);
       const data = await favoriteService.getFavorites();
       setFavorites(data);
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al cargar favoritos";
+    } catch (err: unknown) {
+      // Mensaje legible para el estado de error
+      const errorMessage = getErrorMessage(err);
       setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+
+      // Toast con el helper centralizado
+      showErrorToastWithFallback(err, favoriteErrors.loadFailed);
     } finally {
       setLoading(false);
     }
@@ -86,8 +89,8 @@ export function useFavoritos() {
    * 
    * 1. Llama al servicio para eliminar el favorito
    * 2. Actualiza el estado local (elimina el producto de la lista)
-   * 3. Muestra un toast de éxito
-   * 4. Maneja errores con toast
+   * 3. Muestra un toast de éxito (helper)
+   * 4. Maneja errores con el helper de toasts
    * 
    * @param {string} productId - ID del producto a eliminar
    */
@@ -95,26 +98,10 @@ export function useFavoritos() {
     try {
       await favoriteService.removeFavorite(productId);
       setFavorites((prev) => prev.filter((fav) => fav.product.id !== productId));
-      toast.success("🗑️ Producto eliminado de favoritos", {
-        icon: "❤️",
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al eliminar de favoritos";
-      setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+      showSuccessToast(successMessages.favoriteRemoved);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
+      showErrorToastWithFallback(err, favoriteErrors.removeFailed);
     }
   };
 

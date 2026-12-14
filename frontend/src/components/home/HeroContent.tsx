@@ -67,7 +67,7 @@ export function HeroContent() {
 
       {/* Descripción */}
       <p className="text-base sm:text-lg text-[#303030] max-w-lg mx-auto lg:mx-0 leading-relaxed">
-  <span className="text-[#603060] font-semibold">Importadora con más de 10 años</span> en Valparaíso. Productos económicos y atención amigable.
+  <span className="text-[#603060] font-semibold">Importadora con más de 15 años</span> en Valparaíso. Productos económicos y atención amigable.
 </p>
 
       {/* Botones principales */}

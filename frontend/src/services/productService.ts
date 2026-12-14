@@ -15,50 +15,20 @@
  * 🆕 Soporte para recortes de imagen (crops)
  * 🆕 Soporte para filtros: search + category + minPrice + maxPrice
  * 🆕 Eliminado `category` del tipo (el backend devuelve `category_name`)
- * 🔧 Fix: CropData con width y height (unificado con adminService)
+ * 🔧 Product y CropData ahora viven en `types/index.ts` (fuente única)
+ *    y se re-exportan acá para mantener compatibilidad de imports.
  */
 
 import api from './api';
+import type { Product, CropData } from '../types';
+
+// Re-export para mantener compatibilidad con imports existentes
+// (antes Product y CropData vivían acá; ahora viven en types/index.ts)
+export type { Product, CropData };
 
 // =============================================
 // 📋 INTERFACES
 // =============================================
-
-/**
- * 🆕 Interfaz para el recorte de una imagen
- * 🔧 Unificada con adminService: incluye width y height
- */
-export interface CropData {
-  x: number;
-  y: number;
-  width: number;      // 🆕
-  height: number;     // 🆕
-  zoom: number;
-  aspect: number;
-}
-
-export interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  sku: string;
-  stock: number;
-  images: string[];
-  crops: CropData[];              // 🆕
-  categoryId: string;
-  category_name?: string;
-  isActive: boolean;
-  isOnSale: boolean;
-  discount: number;
-  tags?: string[];
-  variants?: string[];
-  destacado?: boolean;
-  packPrice?: number | null;
-  packQuantity?: number | null;
-  createdAt: string;
-  updatedAt: string;
-}
 
 export interface ProductsResponse {
   products: Product[];
@@ -74,7 +44,7 @@ export interface CreateProductData {
   name: string;
   description: string;
   sku: string;
-  categoryId: string;
+  categoryId: string | number;   // flexible: el form puede enviar number o string
   price: number;
   stock: number;
   images: string[];

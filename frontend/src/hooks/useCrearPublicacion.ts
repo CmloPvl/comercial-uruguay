@@ -12,16 +12,23 @@
  * - Separa la lógica del diseño
  * - Reutilizable en otros componentes
  * - Fácil de testear
- * - Manejo de errores con toasts
+ * - Manejo de errores con toasts (helper centralizado)
+ * - Sin `any` (usa `unknown` + `getErrorMessage`)
+ * - Sin `console.log` de debug
  * 
  * @returns {Object} - Estados y funciones para crear publicaciones
  */
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-import { productService } from "../services/productService";
+import { productService, type CreateProductData } from "../services/productService";
 import { categoryService, type Category } from "../services/categoryService";
+import {
+  showErrorToastWithFallback,
+  showSuccessToast,
+  productErrors,
+  successMessages,
+} from "../utils/errorMessages";
 
 export function useCrearPublicacion() {
   const navigate = useNavigate();
@@ -41,15 +48,8 @@ export function useCrearPublicacion() {
       setLoadingCategories(true);
       const data = await categoryService.getCategories();
       setCategories(data);
-    } catch (error) {
-      toast.error("❌ Error al cargar categorías", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, productErrors.categoriesLoadFailed);
     } finally {
       setLoadingCategories(false);
     }
@@ -58,40 +58,17 @@ export function useCrearPublicacion() {
   // =============================================
   // 🚀 ENVIAR FORMULARIO
   // =============================================
-  const handleSubmit = async (productData: any) => {
-    console.log('📸 [useCrearPublicacion] ===== INICIO =====');
-    console.log('📸 [useCrearPublicacion] productData.images recibido:', productData.images);
-    console.log('📸 [useCrearPublicacion] productData.images[0]:', productData.images?.[0]); // ✅ NUEVO
-    console.log('📸 [useCrearPublicacion] typeof productData.images[0]:', typeof productData.images?.[0]); // ✅ NUEVO
-    console.log('📸 [useCrearPublicacion] productData.images length:', productData.images?.length); // ✅ NUEVO
-    console.log('📸 [useCrearPublicacion] ===== FIN =====');
-    
+  const handleSubmit = async (productData: CreateProductData) => {
     try {
       setLoading(true);
 
       await productService.createProduct(productData);
 
-      toast.success("✅ Producto publicado exitosamente", {
-        icon: "🚀",
-        style: {
-          border: "2px solid #00D2D3",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+      showSuccessToast(successMessages.productCreated);
 
       navigate("/admin/productos");
-    } catch (error: any) {
-      console.error("Error:", error);
-      toast.error(error.response?.data?.message || "❌ Error al publicar producto", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, productErrors.createFailed);
     } finally {
       setLoading(false);
     }

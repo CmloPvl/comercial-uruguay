@@ -5,6 +5,14 @@
  * 
  * Tipos compartidos en toda la aplicación.
  * Un solo lugar para evitar duplicaciones.
+ * 
+ * ✅ Fuente única de verdad:
+ * - `User`      → auth, perfil, admin de usuarios
+ * - `CropData`  → recorte de imágenes (cropper, uploader, formularios)
+ * - `Product`   → catálogo, detalle, admin de productos
+ * 
+ * 🆕 Product y CropData unificados (antes duplicados en
+ *    productService y adminService).
  */
 
 // =============================================
@@ -31,5 +39,65 @@ export interface User {
   role: "CLIENTE" | "ADMIN";
   isActive?: boolean;
   createdAt?: string;
+  updatedAt?: string;
+}
+
+// =============================================
+// ✂️ CROP DATA
+// =============================================
+
+/**
+ * Datos de recorte de una imagen (cropper).
+ * 
+ * Unificado: antes existía duplicado en productService y adminService.
+ */
+export interface CropData {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  zoom: number;
+  aspect: number;
+}
+
+// =============================================
+// 📦 PRODUCT
+// =============================================
+
+/**
+ * Producto unificado.
+ * 
+ * Combina los campos de productService (catálogo) y adminService (admin):
+ * - Campos comunes: id, name, description, price, sku, stock, images, crops,
+ *   categoryId, category_name, isActive, isOnSale, discount, destacado,
+ *   packPrice, packQuantity, createdAt.
+ * - Campos opcionales: tags, variants, updatedAt (catálogo los usa, admin no).
+ * 
+ * `categoryId` acepta string | number:
+ * - El backend devuelve number (o null).
+ * - El catálogo lo trata como string en algunos lugares.
+ * - El admin lo convierte con Number()/toString().
+ * Aceptar ambos evita romper cualquiera de los dos usos.
+ */
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  sku: string;
+  stock: number;
+  images: string[];
+  crops: CropData[];
+  categoryId: string | number;
+  category_name?: string;
+  isActive: boolean;
+  isOnSale: boolean;
+  discount: number;
+  tags?: string[];
+  variants?: string[];
+  destacado?: boolean;
+  packPrice?: number | null;
+  packQuantity?: number | null;
+  createdAt: string;
   updatedAt?: string;
 }

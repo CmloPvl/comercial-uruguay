@@ -239,6 +239,9 @@ export const successMessages = {
   // 🆕 Perfil
   profileUpdated: "Perfil actualizado exitosamente",
   passwordUpdated: "Contraseña actualizada exitosamente",
+
+    // 🆕 Favoritos
+  favoriteRemoved: "Producto eliminado de favoritos",
 };
 
 // =============================================

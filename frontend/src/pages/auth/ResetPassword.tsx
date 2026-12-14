@@ -1,3 +1,22 @@
+// 📁 frontend/src/pages/auth/ResetPassword.tsx
+
+/**
+ * 📌 PÁGINA: RESET PASSWORD
+ * 
+ * Permite al usuario restablecer su contraseña usando un token
+ * recibido por email.
+ * 
+ * ✅ Buenas prácticas:
+ * - Validación de token, longitud y coincidencia de contraseñas
+ * - Manejo de errores con el helper centralizado (errorMessages.ts)
+ * - Sin `any` (usa `unknown` + getErrorMessage del helper)
+ * - Sin estilos custom en toasts (el helper los maneja)
+ * - Redirección automática al login tras éxito
+ * 
+ * 🔧 Refactor: toasts migrados al helper (showErrorToastWithFallback /
+ *    showSuccessToast). Mensajes desde authErrors y successMessages.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
@@ -7,55 +26,65 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Badge } from "../../components/ui/badge";
 import { Eye, EyeOff, CheckCircle } from "lucide-react";
-import toast from "react-hot-toast";
 import api from "../../services/api";
+import {
+  showErrorToastWithFallback,
+  showSuccessToast,
+  authErrors,
+  successMessages,
+} from "../../utils/errorMessages";
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const navigate = useNavigate();
 
+  // =============================================
+  // 🎯 ESTADOS
+  // =============================================
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // ✅ Validar que el token exista
+  // =============================================
+  // 🚀 EFECTOS
+  // =============================================
+
+  // ✅ Validar que el token exista al montar la página
   useEffect(() => {
     if (!token) {
-      toast.error("❌ Token inválido o expirado", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+      showErrorToastWithFallback(null, authErrors.invalidToken);
     }
   }, [token]);
 
+  // =============================================
+  // 📤 HANDLERS
+  // =============================================
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Validaciones manuales (sin token, contraseña corta, no coincide)
     if (!token) {
-      toast.error("❌ Token inválido");
+      showErrorToastWithFallback(null, authErrors.invalidToken);
       return;
     }
 
     if (newPassword.length < 8) {
-      toast.error("❌ La contraseña debe tener al menos 8 caracteres");
+      showErrorToastWithFallback(null, authErrors.passwordTooShort);
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      toast.error("❌ Las contraseñas no coinciden");
+      showErrorToastWithFallback(null, authErrors.passwordMismatch);
       return;
     }
 
     try {
       setIsSubmitting(true);
 
+      // Llamada al backend para restablecer la contraseña
       const response = await api.post("/auth/reset-password", {
         token,
         newPassword,
@@ -63,33 +92,24 @@ export default function ResetPassword() {
 
       if (response.data.success) {
         setIsSuccess(true);
-        toast.success("✅ Contraseña actualizada exitosamente", {
-          style: {
-            border: "2px solid #00D2D3",
-            padding: "16px",
-            backgroundColor: "#FAF9E2",
-            color: "#303030",
-          },
-        });
+        showSuccessToast(successMessages.passwordReset);
 
+        // Redirigir al login después de 3 segundos
         setTimeout(() => {
           navigate("/login");
         }, 3000);
       }
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "❌ Error al restablecer la contraseña", {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      // Error del backend (token expirado, etc.)
+      showErrorToastWithFallback(err, authErrors.passwordResetFailed);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  // =============================================
+  // 🖥️ RENDER
+  // =============================================
   return (
     <Layout>
       <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 bg-gradient-to-br from-[#FFD93D]/20 via-[#F0C0F0]/30 to-[#00D2D3]/10">
@@ -106,6 +126,7 @@ export default function ResetPassword() {
             </div>
 
             {isSuccess ? (
+              // ✅ Estado de éxito: contraseña actualizada
               <div className="text-center py-8">
                 <CheckCircle className="w-16 h-16 text-[#90C090] mx-auto mb-4" />
                 <h2 className="text-2xl font-bold text-[#303030]">✅ ¡Contraseña actualizada!</h2>
@@ -115,6 +136,7 @@ export default function ResetPassword() {
                 </Link>
               </div>
             ) : (
+              // 📝 Formulario de restablecimiento
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
                   <Label className="text-sm font-bold text-[#303030] flex items-center gap-2">

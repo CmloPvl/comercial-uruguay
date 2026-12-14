@@ -14,14 +14,21 @@
  * - Separa la lógica del diseño
  * - Reutilizable en otros componentes
  * - Fácil de testear
- * - Manejo de errores con toasts
+ * - Manejo de errores con toasts (helper centralizado)
+ * - Sin `any` (usa `unknown` + `getErrorMessage`)
  * 
  * @returns {Object} - Estados y funciones de admin pedidos
  */
 
 import { useState, useEffect, useMemo } from "react";
-import toast from "react-hot-toast";
 import { adminService, type Order } from "../services/adminService";
+import {
+  showErrorToastWithFallback,
+  showSuccessToast,
+  orderErrors,
+  successMessages,
+  getErrorMessage,
+} from "../utils/errorMessages";
 
 // 📊 Estados disponibles para pedidos
 export const ORDER_STATUSES = [
@@ -74,17 +81,13 @@ export function useAdminPedidos() {
       setError(null);
       const data = await adminService.getOrders(currentPage, itemsPerPage, statusFilter);
       setOrders(data.data || []);
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al cargar pedidos";
+    } catch (err: unknown) {
+      // Mensaje legible para el estado de error
+      const errorMessage = getErrorMessage(err);
       setError(errorMessage);
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+
+      // Toast con el helper centralizado
+      showErrorToastWithFallback(err, orderErrors.notFound);
     } finally {
       setLoading(false);
     }
@@ -96,26 +99,10 @@ export function useAdminPedidos() {
   const handleStatusChange = async (orderId: string, status: string) => {
     try {
       await adminService.updateOrderStatus(orderId, status);
-      toast.success(`✅ Estado del pedido actualizado a "${status}"`, {
-        icon: "🔄",
-        style: {
-          border: "2px solid #00D2D3",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+      showSuccessToast(successMessages.orderStatusUpdated);
       await loadOrders();
-    } catch (err: any) {
-      const errorMessage = err.message || "Error al actualizar estado";
-      toast.error(`❌ ${errorMessage}`, {
-        style: {
-          border: "2px solid #FF6B81",
-          padding: "16px",
-          backgroundColor: "#FAF9E2",
-          color: "#303030",
-        },
-      });
+    } catch (err: unknown) {
+      showErrorToastWithFallback(err, orderErrors.updateFailed);
     }
   };
 

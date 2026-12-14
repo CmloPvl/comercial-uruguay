@@ -16,25 +16,20 @@
  * 🆕 Soporte para packs promocionales (packPrice, packQuantity)
  * 🆕 Soporte para recortes de imagen (crops)
  * 🆕 Fix: deleteProduct y updateProduct usan /products/:id
+ * 🔧 Product y CropData ahora viven en `types/index.ts` (fuente única)
+ *    y se re-exportan acá para mantener compatibilidad de imports.
  */
 
 import api from './api';
+import type { Product, CropData } from '../types';
+
+// Re-export para mantener compatibilidad con imports existentes
+// (antes Product y CropData vivían acá; ahora viven en types/index.ts)
+export type { Product, CropData };
 
 // =============================================
 // 📋 INTERFACES
 // =============================================
-
-/**
- * 🆕 Interfaz para el recorte de una imagen
- */
-export interface CropData {
-  x: number;
-  y: number;
-  width: number;      // 🆕
-  height: number;     // 🆕
-  zoom: number;
-  aspect: number;
-}
 
 export interface DashboardStats {
   totalProducts: number;
@@ -52,26 +47,6 @@ export interface Order {
   createdAt: string;
   user_name: string;
   user_email: string;
-}
-
-export interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  stock: number;
-  sku: string;
-  categoryId?: number;
-  category_name: string;
-  isActive: boolean;
-  isOnSale: boolean;
-  discount: number;
-  images: string[];
-  crops: CropData[];              // 🆕
-  destacado?: boolean;
-  packPrice?: number | null;
-  packQuantity?: number | null;
-  createdAt: string;
 }
 
 export interface PaginatedResponse<T> {
