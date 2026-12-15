@@ -17,6 +17,10 @@
  * - Accesible con aria-label
  * - Responsive (mobile-first)
  * 
+ * 🆕 Prop `lazy` para optimizar la carga:
+ * - `lazy={true}` → `loading="lazy"` (below the fold, ej: galería de detalle)
+ * - `lazy={false}` (default) → `loading="eager"` (above the fold, ej: Hero)
+ * 
  * @param {Object} props
  * @param {string[]} props.images - Lista de URLs de imágenes
  * @param {string} props.alt - Texto alternativo para las imágenes
@@ -27,6 +31,7 @@
  * @param {Function} props.onUpload - Función para subir imagen (admin)
  * @param {Function} props.onRemove - Función para eliminar imagen (admin)
  * @param {boolean} props.isUploading - Estado de carga al subir
+ * @param {boolean} props.lazy - Carga diferida de la imagen (default: false)
  */
 
 import { useImageCarousel } from "../../hooks/useImageCarousel";
@@ -42,6 +47,7 @@ interface ImageCarouselProps {
   onUpload?: (file: File) => void;
   onRemove?: (index: number) => void;
   isUploading?: boolean;
+  lazy?: boolean;
 }
 
 export function ImageCarousel({
@@ -54,6 +60,7 @@ export function ImageCarousel({
   onUpload,
   onRemove,
   isUploading = false,
+  lazy = false,
 }: ImageCarouselProps) {
   const {
     currentIndex,
@@ -122,10 +129,11 @@ export function ImageCarousel({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Imagen actual */}
+      {/* Imagen actual (lazy según prop) */}
       <img
         src={currentImage || images[0]}
         alt={`${alt} ${currentIndex + 1}`}
+        loading={lazy ? "lazy" : "eager"}
         className="w-full h-full object-cover transition-transform duration-500"
       />
 

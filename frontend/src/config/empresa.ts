@@ -18,6 +18,9 @@
  * - Beneficios centralizados
  * - Coordenadas para Google Maps
  * - Fácil de mantener y actualizar
+ * 
+ * 🆕 `getWhatsAppUrl()`: helper centralizado para URLs de WhatsApp
+ *    (usa api.whatsapp.com/send, no wa.me → evita corrupción de emojis).
  */
 
 export const empresaConfig = {
@@ -129,3 +132,23 @@ export const empresaConfig = {
   // =============================================
   año: new Date().getFullYear(),
 };
+
+// =============================================
+// 📲 HELPER: URL de WhatsApp
+// =============================================
+
+/**
+ * Genera una URL de WhatsApp con `api.whatsapp.com/send`.
+ * 
+ * ¿Por qué `api.whatsapp.com/send` y no `wa.me`?
+ * - `wa.me` corrompe emojis al redirigir.
+ * - `api.whatsapp.com/send` + `encodeURIComponent` los mantiene.
+ * 
+ * @param message - Mensaje predefinido (opcional)
+ * @returns URL de WhatsApp lista para usar en `<a href>`
+ */
+export function getWhatsAppUrl(message?: string): string {
+  const base = `https://api.whatsapp.com/send?phone=${empresaConfig.whatsapp}`;
+  if (!message) return base;
+  return `${base}&text=${encodeURIComponent(message)}`;
+}

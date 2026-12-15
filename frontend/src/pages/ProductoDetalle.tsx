@@ -165,12 +165,13 @@ export default function ProductoDetalle() {
               ← Volver a la Tienda
             </Link>
 
-            <ImageCarousel
-              images={product.images || []}
-              alt={product.name}
-              interval={4000}
-              autoplay={true}
-            />
+           <ImageCarousel
+  images={product.images || []}
+  alt={product.name}
+  interval={4000}
+  autoplay={true}
+  lazy
+/>
           </div>
 
           {/* ====== COLUMNA DERECHA: INFORMACIÓN ====== */}

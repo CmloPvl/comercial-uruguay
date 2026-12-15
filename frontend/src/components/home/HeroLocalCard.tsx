@@ -12,6 +12,10 @@
  * - Responsive (mobile-first)
  * - Botón de WhatsApp con color real (#25D366)
  * - Horario horizontal (Lun-Vie | Sáb)
+ * 
+ * 🔧 WhatsApp con `api.whatsapp.com/send` (no `wa.me`) vía `getWhatsAppUrl()`:
+ * - Evita corrupción de emojis.
+ * - Centraliza la URL en `empresa.ts` (DRY).
  */
 
 import { motion } from "framer-motion";
@@ -19,7 +23,7 @@ import { Badge } from "../ui/badge";
 import { ImageCarousel } from "../common/ImageCarousel";
 import { FaWhatsapp } from "react-icons/fa";
 import { SiGmail } from "react-icons/si";
-import { empresaConfig } from "../../config/empresa";
+import { empresaConfig, getWhatsAppUrl } from "../../config/empresa";
 
 // =============================================
 // 🎨 ANIMACIONES
@@ -53,6 +57,9 @@ export function HeroLocalCard({
   onUpload,
   onRemove,
 }: HeroLocalCardProps) {
+  // Mensaje predefinido para el botón de WhatsApp
+  const mensajeConsulta = `Hola ${empresaConfig.nombre}, quiero consultar sobre...`;
+
   return (
     <motion.div
       initial="hidden"
@@ -72,7 +79,7 @@ export function HeroLocalCard({
           <Badge className="bg-[#90C090] text-white text-xs">★ Local</Badge>
         </div>
 
-        {/* Carrusel de imágenes */}
+        {/* Carrusel de imágenes (eager: above the fold) */}
         <ImageCarousel
           images={images.map(img => img.url)}
           alt="Local Comercial Uruguay"
@@ -102,10 +109,15 @@ export function HeroLocalCard({
             </span>
           </div>
 
-          {/* WhatsApp */}
+          {/* WhatsApp (link con api.whatsapp.com/send) */}
           <div className="flex items-center gap-3 text-sm bg-[#303030]/5 p-2.5 rounded-xl hover:bg-[#303030]/10 transition">
             <FaWhatsapp className="text-[#25D366] text-lg" />
-            <a href={`https://wa.me/${empresaConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="font-medium text-[#00D2D3] hover:text-[#603060] transition-colors text-sm">
+            <a
+              href={getWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#00D2D3] hover:text-[#603060] transition-colors text-sm"
+            >
               {empresaConfig.telefono}
             </a>
           </div>
@@ -113,15 +125,18 @@ export function HeroLocalCard({
           {/* Email */}
           <div className="flex items-center gap-3 text-sm bg-[#303030]/5 p-2.5 rounded-xl hover:bg-[#303030]/10 transition">
             <SiGmail className="text-[#EA4335] text-lg" />
-            <a href={`mailto:${empresaConfig.email}`} className="font-medium text-[#603060] hover:text-[#7D5FFF] transition-colors text-xs sm:text-sm truncate">
+            <a
+              href={`mailto:${empresaConfig.email}`}
+              className="font-medium text-[#603060] hover:text-[#7D5FFF] transition-colors text-xs sm:text-sm truncate"
+            >
               {empresaConfig.email}
             </a>
           </div>
         </div>
 
-        {/* Botón WhatsApp con color real */}
+        {/* Botón WhatsApp con color real (api.whatsapp.com/send + mensaje) */}
         <a
-          href={`https://wa.me/${empresaConfig.whatsapp}?text=Hola%20${empresaConfig.nombre}%2C%20quiero%20consultar%20sobre...`}
+          href={getWhatsAppUrl(mensajeConsulta)}
           target="_blank"
           rel="noopener noreferrer"
           style={{ backgroundColor: empresaConfig.social.whatsapp.color }}
